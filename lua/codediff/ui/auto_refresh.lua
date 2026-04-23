@@ -4,6 +4,7 @@ local M = {}
 
 local diff = require("codediff.core.diff")
 local core = require("codediff.ui.core")
+local folds = require("codediff.ui.view.folds")
 
 -- Throttle delay in milliseconds
 local THROTTLE_DELAY_MS = 200
@@ -105,6 +106,9 @@ local function do_diff_update(bufnr, skip_watcher_check)
     if session and session.layout == "inline" then
       local inline_mod = require("codediff.ui.inline")
       inline_mod.render_inline_diff(modified_bufnr, lines_diff, original_lines, modified_lines)
+      if session.modified_win and vim.api.nvim_win_is_valid(session.modified_win) then
+        folds.apply_to_window(session.modified_win, lines_diff, "modified")
+      end
       return
     end
 
@@ -131,6 +135,8 @@ local function do_diff_update(bufnr, skip_watcher_check)
     end
 
     if original_win and modified_win then
+      folds.apply_to_window(original_win, lines_diff, "original")
+      folds.apply_to_window(modified_win, lines_diff, "modified")
       local current_win = vim.api.nvim_get_current_win()
 
       -- Only resync if user is in one of the diff windows

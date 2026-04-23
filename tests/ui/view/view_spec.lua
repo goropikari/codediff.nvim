@@ -5,6 +5,7 @@ local view = require("codediff.ui.view")
 local diff = require('codediff.core.diff')
 local highlights = require("codediff.ui.highlights")
 local lifecycle = require("codediff.ui.lifecycle")
+local folds = require("codediff.ui.view.folds")
 
 -- Helper to get temp path
 local function get_temp_path(filename)
@@ -422,5 +423,46 @@ describe("Render View", function()
       vim.fn.delete(left_path)
       vim.fn.delete(right_path)
     end
+  end)
+
+  -- Test 16: Diff folds mark long unchanged sections and respond to zM
+  it("enables diff folds for large unchanged regions", function()
+    local original = {}
+    local modified = {}
+
+    for i = 1, 20 do
+      local line = "same " .. i
+      original[i] = line
+      modified[i] = line
+    end
+    modified[10] = "changed 10"
+
+    local lines_diff = diff.compute_diff(original, modified)
+    local fold_levels = folds.build_fold_levels(lines_diff, #modified, "modified")
+    assert.equals(1, fold_levels[1], "Top unchanged region should be foldable")
+    assert.is_nil(fold_levels[10], "Changed line should remain unfolded")
+
+    local left_path = get_temp_path("test_view_left_16.txt")
+    local right_path = get_temp_path("test_view_right_16.txt")
+    vim.fn.writefile(original, left_path)
+    vim.fn.writefile(modified, right_path)
+
+    local _, tabpage = create_test_diff_view(original, modified, left_path, right_path)
+
+    vim.cmd('redraw')
+    vim.wait(200)
+
+    local session = lifecycle.get_session(tabpage)
+    assert.is_truthy(session, "Session should exist")
+    assert.equals("expr", vim.wo[session.modified_win].foldmethod, "Diff window should use expr folding")
+
+    vim.api.nvim_set_current_win(session.modified_win)
+    assert.equals(1, vim.fn.foldclosed(1), "Top unchanged region should start folded")
+
+    vim.cmd("normal! zR")
+    assert.equals(-1, vim.fn.foldclosed(1), "zR should open the top unchanged region")
+
+    vim.fn.delete(left_path)
+    vim.fn.delete(right_path)
   end)
 end)

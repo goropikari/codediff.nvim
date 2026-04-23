@@ -9,6 +9,7 @@ local diff_module = require("codediff.core.diff")
 local inline = require("codediff.ui.inline")
 local semantic = require("codediff.ui.semantic_tokens")
 local layout = require("codediff.ui.layout")
+local folds = require("codediff.ui.view.folds")
 local welcome_window = require("codediff.ui.view.welcome_window")
 
 local helpers = require("codediff.ui.view.helpers")
@@ -52,6 +53,7 @@ local function compute_and_render_inline(
   end
 
   if modified_win and vim.api.nvim_win_is_valid(modified_win) then
+    folds.apply_to_window(modified_win, lines_diff, "modified")
     vim.wo[modified_win].wrap = false
     if auto_scroll_to_first_hunk and lines_diff.changes and #lines_diff.changes > 0 then
       local target_line = lines_diff.changes[1].modified.start_line
@@ -597,6 +599,7 @@ function M.show_single_file(tabpage, file_path, opts)
   lifecycle.update_paths(tabpage, original_path, modified_path)
   lifecycle.update_revisions(tabpage, original_revision, modified_revision)
   lifecycle.update_diff_result(tabpage, { changes = {}, moves = {} })
+  folds.apply_to_window(mod_win, { changes = {}, moves = {} }, side)
 
   local view_keymaps = require("codediff.ui.view.keymaps")
   view_keymaps.setup_all_keymaps(tabpage, orig_bufnr, mod_bufnr, session.mode == "explorer")
@@ -634,6 +637,7 @@ function M.show_welcome(tabpage, load_bufnr)
   lifecycle.update_paths(tabpage, "", "")
   lifecycle.update_revisions(tabpage, nil, nil)
   lifecycle.update_diff_result(tabpage, { changes = {}, moves = {} })
+  folds.apply_to_window(mod_win, { changes = {}, moves = {} }, "modified")
 
   local view_keymaps = require("codediff.ui.view.keymaps")
   view_keymaps.setup_all_keymaps(tabpage, empty_buf, load_bufnr, session.mode == "explorer")

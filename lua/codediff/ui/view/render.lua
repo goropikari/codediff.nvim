@@ -5,6 +5,7 @@ local core = require("codediff.ui.core")
 local semantic = require("codediff.ui.semantic_tokens")
 local config = require("codediff.config")
 local diff_module = require("codediff.core.diff")
+local folds = require("codediff.ui.view.folds")
 
 --- Establish scrollbind between two windows using the anchor technique.
 --- Anchors at the first unchanged line (past any fillers at the start of file)
@@ -91,6 +92,9 @@ function M.compute_and_render(
   if modified_is_virtual then
     semantic.apply_semantic_tokens(modified_buf, original_buf)
   end
+
+  folds.apply_to_window(original_win, lines_diff, "original")
+  folds.apply_to_window(modified_win, lines_diff, "modified")
 
   -- Setup scrollbind synchronization (only if windows provided)
   if original_win and modified_win and vim.api.nvim_win_is_valid(original_win) and vim.api.nvim_win_is_valid(modified_win) then
@@ -192,6 +196,9 @@ function M.compute_and_render_conflict(original_buf, modified_buf, base_lines, o
   -- Apply semantic tokens (both are virtual buffers in conflict mode)
   semantic.apply_semantic_tokens(original_buf, modified_buf)
   semantic.apply_semantic_tokens(modified_buf, original_buf)
+
+  folds.apply_to_window(original_win, base_to_original_diff, "modified")
+  folds.apply_to_window(modified_win, base_to_modified_diff, "modified")
 
   -- Setup window options with scrollbind (filler lines enable proper alignment)
   if original_win and modified_win and vim.api.nvim_win_is_valid(original_win) and vim.api.nvim_win_is_valid(modified_win) then
