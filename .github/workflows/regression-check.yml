@@ -11,14 +11,14 @@ jobs:
       - name: Checkout PR branch
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0  # Need full history to compare branches
-      
+          fetch-depth: 0 # Need full history to compare branches
+
       - name: Check for libvscode-diff changes
         id: check-changes
         run: |
           # Get base branch name (target of PR)
           BASE_BRANCH="${{ github.base_ref }}"
-          
+
           # Check if there are changes in libvscode-diff between PR and base
           if git diff --quiet origin/$BASE_BRANCH...HEAD -- libvscode-diff/; then
             echo "No changes detected in libvscode-diff/"
@@ -27,19 +27,19 @@ jobs:
             echo "Changes detected in libvscode-diff/"
             echo "has_changes=true" >> $GITHUB_OUTPUT
           fi
-      
+
       - name: Set up Node.js
         if: steps.check-changes.outputs.has_changes == 'true'
         uses: actions/setup-node@v4
         with:
-          node-version: 'lts/*'
-      
+          node-version: "lts/*"
+
       - name: Install build tools
         if: steps.check-changes.outputs.has_changes == 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential cmake
-      
+
       - name: Run regression test on PR branch
         if: steps.check-changes.outputs.has_changes == 'true'
         run: |
@@ -47,14 +47,14 @@ jobs:
           scripts/test_diff_comparison.sh -q > current.txt
           cat current.txt
           echo "PR results saved to current.txt"
-      
+
       - name: Checkout target branch libvscode-diff
         if: steps.check-changes.outputs.has_changes == 'true'
         run: |
           BASE_BRANCH="${{ github.base_ref }}"
           echo "Checking out libvscode-diff from $BASE_BRANCH..."
           git checkout origin/$BASE_BRANCH -- libvscode-diff/
-      
+
       - name: Run regression test on target branch
         if: steps.check-changes.outputs.has_changes == 'true'
         run: |
@@ -62,7 +62,7 @@ jobs:
           scripts/test_diff_comparison.sh -q > baseline.txt
           cat baseline.txt
           echo "Target results saved to baseline.txt"
-      
+
       - name: Compare results
         if: steps.check-changes.outputs.has_changes == 'true'
         run: |

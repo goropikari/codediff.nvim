@@ -1,6 +1,7 @@
 # Timeout Mechanism - Fixed & Tested
 
 ## The Bug
+
 Character-level Myers was hardcoded to timeout=0 (infinite) instead of using the configured timeout.
 
 ```c
@@ -12,6 +13,7 @@ myers_nd_diff_algorithm(seq1_iface, seq2_iface, options->timeout_ms, &hit_timeou
 ```
 
 ## The Fix
+
 The timeout infrastructure **already existed** in Myers from day one. We just completed the wiring:
 
 1. Added `timeout_ms` to `CharLevelOptions` struct
@@ -43,24 +45,24 @@ Char-level Myers: myers_nd_diff_algorithm(..., options->timeout_ms, ...)  ✓ FI
 
 ## VSCode Parity: 100% ✓
 
-| Aspect | VSCode | Before Fix | After Fix |
-|--------|--------|------------|-----------|
-| Timeout in Myers signature | ✓ | ✓ | ✓ |
-| Line-level uses timeout | ✓ | ✓ | ✓ |
-| Char-level uses timeout | ✓ | ✗ (0) | ✓ |
-| Default: 5000ms | ✓ | ✓ | ✓ |
-| Early exit on timeout | ✓ | Line only | Both ✓ |
-| Trivial diff fallback | ✓ | Line only | Both ✓ |
+| Aspect                     | VSCode | Before Fix | After Fix |
+| -------------------------- | ------ | ---------- | --------- |
+| Timeout in Myers signature | ✓      | ✓          | ✓         |
+| Line-level uses timeout    | ✓      | ✓          | ✓         |
+| Char-level uses timeout    | ✓      | ✗ (0)      | ✓         |
+| Default: 5000ms            | ✓      | ✓          | ✓         |
+| Early exit on timeout      | ✓      | Line only  | Both ✓    |
+| Trivial diff fallback      | ✓      | Line only  | Both ✓    |
 
 ## Performance Impact
 
 Test file (1150 → 2352 lines):
 
-| Timeout | Time | Hit? | Detail |
-|---------|------|------|--------|
-| 5000ms | 1221ms | No | Full (1188 inner changes) |
-| 50ms | 139ms | Yes | Partial (61 regions, 1 inner each) |
-| 10ms | 26ms | Yes | Trivial (1 region, 1 inner) |
+| Timeout | Time   | Hit? | Detail                             |
+| ------- | ------ | ---- | ---------------------------------- |
+| 5000ms  | 1221ms | No   | Full (1188 inner changes)          |
+| 50ms    | 139ms  | Yes  | Partial (61 regions, 1 inner each) |
+| 10ms    | 26ms   | Yes  | Trivial (1 region, 1 inner)        |
 
 ## User Configuration
 
@@ -79,6 +81,7 @@ require("vscode-diff").setup({
 **Location**: `tests/timeout_spec.lua`
 
 Coverage:
+
 - Basic functionality (3): parameter acceptance, completion, defaults
 - Large files (3): normal/short/very-short timeouts
 - Config integration (2): respects config, VSCode default
@@ -101,5 +104,5 @@ Run: `nvim --headless -u tests/init.lua -c "lua require('plenary.test_harness').
 
 ---
 
-**Date**: 2025-01-07  
+**Date**: 2025-01-07\
 **Status**: ✅ Complete - Bug fixed, tests passing, VSCode parity achieved

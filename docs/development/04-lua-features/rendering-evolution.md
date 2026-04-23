@@ -22,6 +22,7 @@ This section tracks the evolution of filler line calculation in `render.lua`, fo
 The initial implementation after commit ef54a877 used a simplified 3-step algorithm:
 
 **Step 1: Line-Level Highlights**
+
 ```lua
 -- Apply light background to entire changed line ranges
 apply_line_highlights(bufnr, line_range, "CodeDiffLineDelete")
@@ -29,6 +30,7 @@ apply_line_highlights(bufnr, line_range, "CodeDiffLineInsert")
 ```
 
 **Step 2: Character-Level Highlights**
+
 ```lua
 -- Apply dark background to specific changed text from inner changes
 -- Skips empty ranges and line-ending-only changes
@@ -36,6 +38,7 @@ apply_char_highlight(bufnr, char_range, "CodeDiffCharDelete", lines)
 ```
 
 **Step 3: Filler Lines (Simple Empty Range Detection)**
+
 ```lua
 -- For each inner change:
 if is_empty_range(original) and not is_empty_range(modified) then
@@ -48,6 +51,7 @@ end
 ```
 
 **Simplification Rationale:**
+
 - Neovim uses fixed-height grid (no pixel calculations needed)
 - No line wrapping in diff buffers
 - Avoid VSCode's complex `emitAlignment` state machine
@@ -55,11 +59,13 @@ end
 #### Problem with Simple Approach
 
 The simple empty-range detection failed for:
+
 1. **Multi-line expansions** (e.g., single line → multiple lines)
 2. **Inline insertions** that should place fillers differently based on position
 3. **Mixed cases** where line count differs but neither side is empty
 
 **Example Issue:**
+
 - Line 1230: Mid-line insertion expanding to 16 lines
 - Simple algorithm: Places fillers incorrectly
 - Expected: Fillers AFTER line 1230
@@ -71,17 +77,18 @@ The simple empty-range detection failed for:
 
 Testing with `a.ps1` and `b.ps1` revealed specific misalignment issues:
 
-| Line | Type | Expected Filler Position | Issue |
-|------|------|--------------------------|-------|
-| 1216 | Leading insertion (col=1, empty orig) | BEFORE line 1216 | ✓ Working |
-| 35 | End-of-line expansion (col=50) | AFTER line 35 | ✗ Placed before |
-| 1230 | Mid-line expansion (col=11, 0→16 lines) | AFTER line 1230 | ✗ No fillers |
-| 1232 | Multi-line expansion (1→2 lines) | BEFORE line 1232 | ? Uncertain |
-| 1566-1570 | Multi-line expansion (4→44 lines) | AFTER line 1570 | ✗ Placed after 1566 |
+| Line      | Type                                    | Expected Filler Position | Issue               |
+| --------- | --------------------------------------- | ------------------------ | ------------------- |
+| 1216      | Leading insertion (col=1, empty orig)   | BEFORE line 1216         | ✓ Working           |
+| 35        | End-of-line expansion (col=50)          | AFTER line 35            | ✗ Placed before     |
+| 1230      | Mid-line expansion (col=11, 0→16 lines) | AFTER line 1230          | ✗ No fillers        |
+| 1232      | Multi-line expansion (1→2 lines)        | BEFORE line 1232         | ? Uncertain         |
+| 1566-1570 | Multi-line expansion (4→44 lines)       | AFTER line 1570          | ✗ Placed after 1566 |
 
 #### Algorithm Output Analysis
 
 From `node vscode-diff.mjs`:
+
 ```
 [4] Lines 1216-1249 -> Lines 1219-1269 (36 inner changes)
      Inner: L1216:C1-L1216:C1 -> L1219:C1-L1222:C5    # 0→3 lines
@@ -90,6 +97,7 @@ From `node vscode-diff.mjs`:
 ```
 
 **Key Insight:** The algorithm needs to handle:
+
 - Empty ranges (0 lines)
 - Single-line ranges (same start/end line)
 - Multi-line ranges (different start/end lines)
@@ -113,6 +121,7 @@ end
 ```
 
 **Result:** Added too many fillers (64 left, 9 right)
+
 - Added fillers for every inner change including 0→0 line changes (column-only changes)
 
 #### Attempt 2: Skip Single-Line to Single-Line
@@ -126,6 +135,7 @@ end
 ```
 
 **Result:** Still incorrect positioning
+
 - Line 35 still had fillers before it instead of after
 
 #### Attempt 3: Position Based on Empty vs Non-Empty
@@ -145,6 +155,7 @@ end
 ```
 
 **Result:** Line 35 still placed fillers before (at line 34)
+
 - Used `end_line - 1` incorrectly
 
 #### Attempt 4: Use end_line Directly
@@ -157,11 +168,13 @@ Discovered that ranges are **exclusive** at mapping level but **inclusive** at i
 ```
 
 Changed to use `end_line` directly:
+
 ```lua
 after_line = inner.original.end_line  -- Not end_line - 1
 ```
 
 **Result:** Line 35 placed fillers after line 35 ✓
+
 - But broke line 1216 (now AFTER instead of BEFORE)
 
 #### Attempt 5: VSCode Alignment-Based Approach
@@ -188,6 +201,7 @@ end
 ```
 
 **VSCode Reference:**
+
 ```typescript
 // diffEditorViewZones.ts line 489-498
 if (i.originalRange.startColumn > 1 && i.modifiedRange.startColumn > 1) {
@@ -199,6 +213,7 @@ if (i.originalRange.endColumn < maxColumn) {
 ```
 
 **Result:** Complex but still inconsistent
+
 - Line 35 worked ✓
 - Line 1216 worked ✓
 - But line 1232 still had issues
@@ -208,6 +223,7 @@ if (i.originalRange.endColumn < maxColumn) {
 The current implementation in `render.lua` uses the **alignment-based approach** from VSCode:
 
 #### Input
+
 - `mapping`: A line range mapping with `inner_changes`
 - `original_lines`: Array of original file lines
 - `modified_lines`: Array of modified file lines
@@ -282,11 +298,13 @@ The current implementation in `render.lua` uses the **alignment-based approach**
 #### How It Works (Example: Line 35)
 
 **Input:**
+
 ```
 Inner [3]: Orig L35:C50 - L35:C52, Mod L36:C38 - L38:C5
 ```
 
 **Processing:**
+
 1. `start_col = 50 > 1` → Create alignment at L35
 2. `end_col = 52 <= 70` (line length) → Create alignment at L35
 3. Alignment: `orig_end=35, mod_end=38, orig_len=0, mod_len=3`
@@ -315,9 +333,11 @@ The alignment is created at line 35 (end of inner change). Using `after_line = 3
 **Cause:** Unknown - need to verify against VSCode
 
 **Analysis:**
+
 ```
 Inner: L1231:C5-L1232:C1 -> L1253:C5-L1255:C5
 ```
+
 This is a multi-line change (1231-1232 → 1253-1255). The `start_col=5` creates alignment at line 1231. The `end_col=1` (beginning of 1232) creates alignment at line 1232.
 
 #### Issue 3: Inconsistent Positioning Logic
@@ -326,14 +346,16 @@ This is a multi-line change (1231-1232 → 1253-1255). The `start_col=5` creates
 **Root Cause:** Uncertain - the alignment-based approach doesn't match VSCode exactly
 
 **Observation:**
-| Case | Start Col | End Col | Expected | Current |
-|------|-----------|---------|----------|---------|
-| Line 1216 | 1 | 1 | BEFORE | ? |
-| Line 35 | 50 | 52 | AFTER | BEFORE |
-| Line 1230 | 11 | 24 | AFTER | ? |
-| Line 1232 | 5 (on L1231) | 1 (on L1232) | BEFORE | AFTER |
+
+| Case      | Start Col    | End Col      | Expected | Current |
+| --------- | ------------ | ------------ | -------- | ------- |
+| Line 1216 | 1            | 1            | BEFORE   | ?       |
+| Line 35   | 50           | 52           | AFTER    | BEFORE  |
+| Line 1230 | 11           | 24           | AFTER    | ?       |
+| Line 1232 | 5 (on L1231) | 1 (on L1232) | BEFORE   | AFTER   |
 
 **Pattern Hypothesis (Unconfirmed):**
+
 - If starts at col=1 AND empty range: BEFORE
 - Otherwise: AFTER
 - But this doesn't explain line 1232
@@ -351,6 +373,7 @@ After comprehensive investigation of VSCode's source code (`diffEditorViewZones.
 - We were passing our inclusive values directly without conversion
 
 **Example:**
+
 ```lua
 -- For an end-of-line expansion on line 35:
 inner.original.end_line = 35  -- INCLUSIVE (the change is ON line 35)
@@ -371,11 +394,13 @@ emit_alignment(36, 37)  -- Creates alignment [lastLine, 36) for original
 We were only processing alignments WITHIN each mapping, completely missing the alignments for UNCHANGED regions BETWEEN mappings.
 
 VSCode's algorithm has **three levels of alignment**:
+
 1. **Gap alignments** - Between mappings (for unchanged regions)
 2. **Inner alignments** - Within mappings at inner change boundaries
 3. **Final alignments** - At the end of each mapping
 
 **Example: Line 1216 Leading Insertion**
+
 ```
 Mapping [3] ends at: original line 35, modified line 38
 Mapping [4] starts at: original line 1216, modified line 1219
@@ -390,6 +415,7 @@ This creates a 3-line offset that needs alignment BEFORE line 1216.
 ```
 
 The gap alignment should create:
+
 ```lua
 Alignment {
   orig: [36, 1216)   -- 1180 lines
@@ -495,11 +521,13 @@ end
 #### Source Files
 
 **Primary Reference:**
+
 - File: `src/vs/editor/browser/widget/diffEditor/components/diffEditorViewZones/diffEditorViewZones.ts`
 - Function: `computeRangeAlignment` (lines 443-511)
 - Key Section: `innerHunkAlignment` logic (lines 489-498)
 
 **Supporting Files:**
+
 - `src/vs/editor/common/diff/rangeMapping.ts` - Range data structures
 - `src/vs/editor/common/core/ranges/lineRange.ts` - LineRange class
 
@@ -570,6 +598,7 @@ if (delta > 0) {
 **Formula:** `afterLineNumber = endLineNumberExclusive - 1`
 
 **In Our Terms:**
+
 - VSCode's `endLineNumberExclusive` is the line number AFTER the range
 - `endLineNumberExclusive - 1` is the LAST line IN the range
 - So fillers go AFTER the last line of the range
@@ -579,6 +608,7 @@ if (delta > 0) {
 #### Our C Code Output
 
 **Mapping-Level Ranges (EXCLUSIVE):**
+
 ```lua
 mapping.original.start_line = 35  -- First line (inclusive)
 mapping.original.end_line = 36    -- EXCLUSIVE (line 36 is NOT included)
@@ -586,6 +616,7 @@ mapping.original.end_line = 36    -- EXCLUSIVE (line 36 is NOT included)
 ```
 
 **Inner Change Ranges (INCLUSIVE):**
+
 ```lua
 inner.original.start_line = 35
 inner.original.end_line = 35  -- INCLUSIVE (line 35 IS included)
@@ -593,12 +624,14 @@ inner.original.end_line = 35  -- INCLUSIVE (line 35 IS included)
 ```
 
 **Why the Difference?**
+
 - **Mappings:** Follow VSCode's `LineRange` class (exclusive end)
 - **Inner Changes:** Follow VSCode's `Range` class (inclusive end for same-line ranges)
 
 #### VSCode's Range Classes
 
 **LineRange (Mappings):**
+
 ```typescript
 class LineRange {
   startLineNumber: number;        // Inclusive
@@ -607,6 +640,7 @@ class LineRange {
 ```
 
 **Range (Inner Changes):**
+
 ```typescript
 class Range {
   startLineNumber: number;
@@ -643,16 +677,19 @@ When using VSCode's algorithm in our code:
 The filler line positioning issue has been **COMPLETELY RESOLVED** through a major refactoring that aligns with VSCode's architecture.
 
 **Root Causes:**
+
 1. **Missing gap alignment:** We weren't creating alignments for unchanged regions between mappings
 2. **Inclusive/exclusive mismatch:** Inner change `end_line` values needed +1 conversion
 
 **Solution:**
+
 - Refactored `calculate_fillers` → `calculate_all_fillers` to process ALL mappings together
 - Added global tracking across mappings
 - Implemented gap alignment handling (the critical missing piece)
 - Fixed inclusive→exclusive conversion for inner changes
 
 **Impact:**
+
 - ✓ Leading insertions (line 1216): Fillers correctly placed BEFORE
 - ✓ End-of-line expansions (line 35): Fillers correctly placed AFTER
 - ✓ Multi-line changes (lines 1566-1570): Fillers correctly positioned
@@ -665,6 +702,7 @@ The filler line positioning issue has been **COMPLETELY RESOLVED** through a maj
 ### Initial Issue
 
 The original colors had inverted brightness:
+
 - "Light" colors were actually **darker** (#1e3a1e, #3a1e1e)
 - "Dark" colors were actually **lighter** (#2d6d2d, #6d2d2d)
 
@@ -708,6 +746,7 @@ vim.api.nvim_set_hl(0, "CodeDiffCharInsert", {
 ### Color Brightness Comparison
 
 **Before (Broken):**
+
 ```
                     Brightness
 Line Insert  #1e3a1e     41.8  ← "Light" but actually darker!
@@ -718,6 +757,7 @@ Char Delete  #6d2d2d     70.5  ← "Dark" but actually lighter! (INVISIBLE)
 ```
 
 **After First Fix:**
+
 ```
                     Brightness
 Line Insert  #2a4556     62.9  ← Light (from DiffAdd)
@@ -737,6 +777,7 @@ Char Delete  #2d1924     32.2  ← Dark (60% of DiffDelete) ✅
 ### Darkening Formula
 
 Multiply each RGB component by 0.6:
+
 ```
 R' = R × 0.6
 G' = G × 0.6
@@ -752,6 +793,7 @@ This maintains the color hue while reducing brightness by 40%.
 ```
 
 You should see:
+
 - ✅ Light backgrounds on changed lines
 - ✅ **Dark overlays** on specific changed characters (visible!)
 - ✅ Colors adapt to your color scheme
@@ -786,10 +828,12 @@ Visual result:
 ### The Corrected Strategy
 
 Instead of:
+
 - Line = Light/Bright
 - Char = Dark
 
 Do:
+
 - **Line = Dark/Subtle** (background tint)
 - **Char = Bright** (text highlight that stands out)
 
@@ -826,18 +870,20 @@ vim.api.nvim_set_hl(0, "CodeDiffCharInsert", {
 ### Color Comparison
 
 **Green (Insert):**
-| Layer | Color | Brightness | Purpose |
-|-------|-------|------------|---------|
-| Line (whole) | `#1d303c` | 43.7 | Dark subtle background |
-| Char (text) | `#2a4556` | 62.9 | **Bright highlight** ✅ |
+
+| Layer        | Color     | Brightness | Purpose                 |
+| ------------ | --------- | ---------- | ----------------------- |
+| Line (whole) | `#1d303c` | 43.7       | Dark subtle background  |
+| Char (text)  | `#2a4556` | 62.9       | **Bright highlight** ✅ |
 
 Difference: **+19.2 brightness** = visible!
 
 **Red (Delete):**
-| Layer | Color | Brightness | Purpose |
-|-------|-------|------------|---------|
-| Line (whole) | `#341d2a` | 37.4 | Dark subtle background |
-| Char (text) | `#4b2a3d` | 54.0 | **Bright highlight** ✅ |
+
+| Layer        | Color     | Brightness | Purpose                 |
+| ------------ | --------- | ---------- | ----------------------- |
+| Line (whole) | `#341d2a` | 37.4       | Dark subtle background  |
+| Char (text)  | `#4b2a3d` | 54.0       | **Bright highlight** ✅ |
 
 Difference: **+16.6 brightness** = visible!
 
@@ -873,6 +919,7 @@ VSCode does the **exact same thing**:
 ### Before & After
 
 **Old colors (broken):**
+
 ```
   Line #2a4556 (bright 62.9)
   Char #192933 (dark 37.4)
@@ -884,6 +931,7 @@ VSCode does the **exact same thing**:
 ```
 
 **New colors (fixed):**
+
 ```
   Line #1d303c (dark 43.7)
   Char #2a4556 (bright 62.9)

@@ -35,6 +35,7 @@ line 3           [RED BG]    line 4 added [GREEN BG]
 ```
 
 **Code:**
+
 ```lua
 apply_line_highlights(left_bufnr, mapping.original, "CodeDiffLineDelete")
 apply_line_highlights(right_bufnr, mapping.modified, "CodeDiffLineInsert")
@@ -53,6 +54,7 @@ Inner change: Range(2,1,3,1) -> Range(2,1,2,1)
 ```
 
 **Code:**
+
 ```lua
 if not is_empty_range(inner.original) then
     apply_char_highlight(left_bufnr, inner.original, "CodeDiffCharDelete", lines)
@@ -75,6 +77,7 @@ Calculate:
 ```
 
 **Code:**
+
 ```lua
 if not orig_empty and mod_empty then
     insert_filler_lines(right_bufnr, after_line = 1, count = 1)
@@ -82,6 +85,7 @@ end
 ```
 
 **Result:**
+
 ```
 Original:                Modified:
 line 1                   line 1
@@ -113,18 +117,22 @@ For each inner_change:
 ## Helper Function Reference
 
 ### `is_empty_range(range)`
+
 ```lua
 return range.start_line == range.end_line and 
        range.start_col == range.end_col
 ```
 
 ### `is_past_line_content(line_number, column, lines)`
+
 ```lua
 return column > #lines[line_number]
 ```
+
 **Use:** Skip line-ending changes (handles \r\n)
 
 ### Filler Position Formula
+
 ```
 Deletion: after_line = modified_range.start_line - 1
 Insertion: after_line = original_range.start_line - 1

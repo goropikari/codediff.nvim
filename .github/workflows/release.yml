@@ -6,9 +6,9 @@ on:
       - main
       - next
     paths-ignore:
-      - '*.md'
-      - 'docs/**'
-      - 'dev-docs/**'
+      - "*.md"
+      - "docs/**"
+      - "dev-docs/**"
   workflow_dispatch:
 
 jobs:
@@ -42,7 +42,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 'lts/*'
+          node-version: "lts/*"
 
       - name: Configure Git
         run: |

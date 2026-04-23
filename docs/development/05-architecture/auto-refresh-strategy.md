@@ -1,24 +1,30 @@
 # VSCode Diff Highlighting Refresh Strategy - Investigation Report
 
 ## Overview
+
 VSCode uses a sophisticated system called "Quick Diff" (also known as "Dirty Diff") to display real-time diff decorations in the gutter and overview ruler. The implementation is found primarily in two files:
+
 - `quickDiffModel.ts` - Manages diff computation and change tracking
 - `quickDiffDecorator.ts` - Handles visual decorations in the editor
 
 ## Key Components
 
 ### 1. QuickDiffModel (Core Diff Logic)
+
 Location: `src/vs/workbench/contrib/scm/browser/quickDiffModel.ts`
 
 **Responsibilities:**
+
 - Computes diffs between current buffer and original content
 - Manages multiple diff providers (Git HEAD, staged changes, etc.)
 - Caches and updates diff results
 
 ### 2. QuickDiffDecorator (Visual Layer)
+
 Location: `src/vs/workbench/contrib/scm/browser/quickDiffDecorator.ts`
 
 **Responsibilities:**
+
 - Listens to QuickDiffModel changes
 - Updates editor decorations (gutter, overview ruler, minimap)
 - Manages decoration lifecycle per editor
@@ -77,17 +83,20 @@ Location: `src/vs/workbench/contrib/scm/browser/quickDiffDecorator.ts`
 ## Throttling Strategy
 
 ### ThrottledDelayer (200ms)
+
 ```typescript
 private _diffDelayer = this._register(new ThrottledDelayer<void>(200));
 ```
 
 **How it works:**
+
 - Batches rapid consecutive changes within 200ms window
 - Only runs diff ONCE after the last change in the window
 - Prevents performance issues from typing/rapid edits
 - Cancellable if model is disposed or encoding changes
 
 **Example:**
+
 ```
 User types: "hello world" (11 keystrokes in 1 second)
 Without throttling: 11 diff computations
@@ -116,6 +125,7 @@ private async _diff(original: URI, modified: URI, ignoreTrimWhitespace: boolean)
 ```
 
 **Key Points:**
+
 1. **Full recomputation** - No incremental patching
 2. **Worker thread** - Uses `editorWorkerService` to avoid blocking UI
 3. **Algorithm choice** - Uses 'advanced' algorithm by default
@@ -123,6 +133,7 @@ private async _diff(original: URI, modified: URI, ignoreTrimWhitespace: boolean)
 5. **Large file protection** - Checks `canComputeDirtyDiff()` before running
 
 ### Why full recomputation?
+
 - Simpler implementation
 - More accurate results
 - Worker thread makes it non-blocking
@@ -143,6 +154,7 @@ this._register(Event.runAndSubscribe(
 ```
 
 **On each change:**
+
 1. **Clear old decorations** (or reuse collection)
 2. **Build new decoration array** from current changes
 3. **Update in one atomic operation**
@@ -170,6 +182,7 @@ private onDidChange(): void {
 ```
 
 **Benefits:**
+
 - Atomic updates prevent flickering
 - Efficient batch update API
 - Decorations are immutable (recreated each time)
@@ -191,11 +204,13 @@ return this.progressService.withProgress(
 ## Multi-Provider Support
 
 VSCode supports multiple diff providers simultaneously:
+
 - **Primary** (e.g., Git HEAD)
 - **Secondary** (e.g., Git staged/index)
 - **Contributed** (extension-provided)
 
 **Overlap handling:**
+
 ```typescript
 if (quickDiff.kind !== 'primary' && 
     primaryQuickDiffChanges.some(c => c.change2.modified.intersectsOrTouches(change.change2.modified))) {

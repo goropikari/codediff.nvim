@@ -4,13 +4,14 @@ This directory contains vendored (bundled) third-party libraries to eliminate ex
 
 ## utf8proc
 
-**Version:** Latest from master (downloaded 2024-10-31)  
-**License:** MIT/Unicode (see utf8proc_LICENSE.md)  
+**Version:** Latest from master (downloaded 2024-10-31)\
+**License:** MIT/Unicode (see utf8proc_LICENSE.md)\
 **Source:** https://github.com/JuliaStrings/utf8proc
 
 ### What is utf8proc?
 
 A small, clean C library for processing UTF-8 Unicode data. We use it for:
+
 - Converting UTF-8 byte positions to UTF-16 code unit positions
 - Matching VSCode's diff behavior (JavaScript uses UTF-16 indexing)
 - Handling multi-byte characters correctly (emoji, Chinese, etc.)

@@ -1,5 +1,7 @@
 applyTo:
-  - docs/development/**
+
+- docs/development/**
+
 ---
 
 # Development Documentation Guidelines

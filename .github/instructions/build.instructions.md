@@ -1,9 +1,11 @@
 applyTo:
-  - "**/CMakeLists.txt"
-  - Makefile
-  - Makefile.win
-  - build.cmd
-  - build.sh
+
+- "**/CMakeLists.txt"
+- Makefile
+- Makefile.win
+- build.cmd
+- build.sh
+
 ---
 
 # Build System Files

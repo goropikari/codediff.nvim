@@ -26,6 +26,7 @@ The timeout naturally filters based on usefulness - fast useful analysis complet
 Without timeout, some diffs (like comparing files with large insertions) can take multiple seconds. With timeout, you set the maximum wait time.
 
 The timeout works well because it aligns with usefulness:
+
 - Small, meaningful changes → fast analysis → completes before timeout
 - Large, less-useful changes → slow analysis → times out gracefully
 
@@ -35,12 +36,12 @@ Even a short timeout (100ms) captures most useful character detail while keeping
 
 Typical large file diff (1150 → 2352 lines):
 
-| Timeout | Time | Character Detail | vs Git |
-|---------|------|------------------|--------|
-| 5000ms (default) | 1.2s | Full detail | 12x slower |
-| 1000ms (fast) | 0.6s | Most detail | 6x slower |
-| 100ms (minimal) | 0.4s | Useful detail | 4x slower |
-| Git diff | 0.1s | None | Baseline |
+| Timeout          | Time | Character Detail | vs Git     |
+| ---------------- | ---- | ---------------- | ---------- |
+| 5000ms (default) | 1.2s | Full detail      | 12x slower |
+| 1000ms (fast)    | 0.6s | Most detail      | 6x slower  |
+| 100ms (minimal)  | 0.4s | Useful detail    | 4x slower  |
+| Git diff         | 0.1s | None             | Baseline   |
 
 Even at 100ms, you'll see meaningful character-level highlighting where it matters most. Lower timeouts primarily skip the expensive cases that don't benefit much from character detail anyway.
 
@@ -86,8 +87,6 @@ require("vscode-diff").setup({
 
 **Result**: You'll still see character-level detail in most places - the timeout primarily skips expensive edge cases.
 
-
-
 ## Key Benefits
 
 ### 1. Better Quality Than Git Diff
@@ -115,25 +114,27 @@ Set your maximum wait time and the plugin respects it. No surprises or hangs, ev
 The algorithm processes each changed region independently. Timeout applies to each Myers computation separately, not the total time.
 
 This means:
+
 - Fast regions complete and provide full detail
 - Slow regions timeout and fall back to line-level
 - The timeout value doesn't need to be perfect - it naturally adapts to the complexity of your changes
 
-
-
 ## Recommendations
 
 **For most users**:
+
 ```lua
 max_computation_time_ms = 1000  -- Fast, 99% quality
 ```
 
 **For power users with large files**:
+
 ```lua
 max_computation_time_ms = 500  -- Very fast, 95% quality
 ```
 
 **For detail-oriented users**:
+
 ```lua
 max_computation_time_ms = 5000  -- Default, 100% quality
 ```

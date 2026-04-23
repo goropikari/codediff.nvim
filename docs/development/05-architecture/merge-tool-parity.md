@@ -47,22 +47,25 @@ cd ~/vscode-merge-test
 
 Tested with `~/vscode-merge-test` merge conflict (app.py, 244 base lines):
 
-| Metric | VSCode | Lua | Status |
-|--------|--------|-----|--------|
-| Diff base→input1 | 51 changes | 51 changes | ✅ Match |
-| Diff base→input2 | 47 changes | 47 changes | ✅ Match |
-| Left fillers count | 13 | 12 | ❌ Differ |
-| Right fillers count | 15 | 15 | ⚠️ Positions differ |
+| Metric              | VSCode     | Lua        | Status             |
+| ------------------- | ---------- | ---------- | ------------------ |
+| Diff base→input1    | 51 changes | 51 changes | ✅ Match           |
+| Diff base→input2    | 47 changes | 47 changes | ✅ Match           |
+| Left fillers count  | 13         | 12         | ❌ Differ          |
+| Right fillers count | 15         | 15         | ⚠️ Positions differ |
 
 ### Gap 1: Missing Filler at Line 145
+
 - VSCode produces a filler at `after_line: 145, count: 1`
 - Lua implementation misses this filler
 
 ### Gap 2: Filler Position Differences
+
 - VSCode: `after_line: 108` vs Lua: `after_line: 103`
 - VSCode: `after_line: 281` vs Lua: `after_line: 282`
 
 ### Gap 3: Filler Count Difference
+
 - Right filler at line 148: VSCode count=3, Lua count=2
 
 ### Root Cause Analysis
@@ -93,6 +96,7 @@ All parity gaps have been fixed. The comparison test now shows identical filler 
 ### Verification
 
 Run the comparison test to verify parity:
+
 ```bash
 ./scripts/test_merge_comparison.sh  # Auto-detect from ~/vscode-merge-test
 ./scripts/test_merge_comparison.sh <conflict_file>  # Single file
@@ -100,6 +104,7 @@ Run the comparison test to verify parity:
 ```
 
 Expected output:
+
 ```
 Comparing fillers (normalized):
 ✓ Fillers are IDENTICAL
@@ -108,12 +113,15 @@ Comparing fillers (normalized):
 ### Previously Identified Gaps (All Resolved)
 
 #### Gap 1: Event Processing Order ✅ FIXED
+
 When equal ranges are adjacent (one ends where another starts at the same position), end events must be processed before start events to maintain continuous coverage.
 
 #### Gap 2: Output Range Extension ✅ FIXED
+
 When grouping changes, output ranges must be extended using the `extendInputRange` pattern to cover the full merged base range.
 
 #### Gap 3-6: Various Edge Cases ✅ FIXED
+
 All other gaps were symptoms of the above two root causes and were resolved by the fixes.
 
 ## References

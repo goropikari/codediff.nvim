@@ -5,12 +5,14 @@ This plugin uses **CMake as the single source of truth** for build configuration
 ## Quick Start
 
 ### For Developers (with CMake)
+
 ```bash
 make              # Build + generate standalone scripts
 make test         # Run all tests
 ```
 
 ### For Users (without CMake)
+
 ```bash
 # CMake already generated these scripts for you:
 ./libvscode-diff/build.sh       # Unix/Linux/macOS
@@ -50,6 +52,7 @@ libvscode-diff\build.cmd        # Windows
 ## Build Options
 
 ### For Developers (with CMake)
+
 ```bash
 make                    # Build + generate scripts
 make generate-scripts   # Only generate scripts (no build)
@@ -60,12 +63,14 @@ make clean             # Clean everything
 ```
 
 **What happens:**
+
 - CMake reads configuration from `CMakeLists.txt`
 - Generates `build.sh` and `build.cmd` with detected compiler/flags
 - Builds the library
 - Scripts are committed to git for users
 
 ### For Users (NO CMake needed)
+
 ```bash
 # Unix/Linux/macOS
 ./build.sh
@@ -75,12 +80,14 @@ build.cmd
 ```
 
 **What happens:**
+
 - Scripts use hardcoded configuration from CMake
 - Compile bundled utf8proc (no external dependency!)
 - Build library directly
 - **No CMake or external libraries required**
 
 ### Direct CMake Usage
+
 ```bash
 cmake -B build           # Configure (generates scripts)
 cmake --build build      # Build
@@ -92,11 +99,13 @@ ctest --test-dir build   # Test
 ## Supported Compilers
 
 ### Unix/Linux/macOS
+
 - GCC 7.0+
 - Clang 6.0+
 - Any C11-compliant compiler
 
 ### Windows
+
 - MSVC 2019+ (Visual Studio)
 - Clang for Windows
 - MinGW-w64 GCC
@@ -107,12 +116,14 @@ ctest --test-dir build   # Test
 ## Testing
 
 ### All Tests
+
 ```bash
 make test              # C + Lua tests
 cmake --build build --target test-all  # Using CMake directly
 ```
 
 ### C Tests Only
+
 ```bash
 make test-c
 cmake --build build --target test      # Using CMake directly
@@ -120,6 +131,7 @@ cd build && ctest --output-on-failure
 ```
 
 ### Lua Tests Only
+
 ```bash
 make test-lua
 ./tests/run_tests.sh
@@ -130,6 +142,7 @@ make test-lua
 ## Platform-Specific Notes
 
 ### Linux
+
 ```bash
 # No dependencies needed! utf8proc is bundled.
 sudo apt-get install build-essential cmake   # Only for CMake build
@@ -139,6 +152,7 @@ make
 ```
 
 ### macOS
+
 ```bash
 # No dependencies needed! utf8proc is bundled.
 brew install cmake   # Only for CMake build
@@ -152,6 +166,7 @@ make
 **No dependencies needed! utf8proc is bundled.**
 
 **Option 1: MSVC (Visual Studio)**
+
 ```cmd
 REM Open "Developer Command Prompt for VS"
 cmake -B build
@@ -159,12 +174,14 @@ cmake --build build
 ```
 
 **Option 2: MinGW**
+
 ```cmd
 cmake -B build -G "MinGW Makefiles"
 cmake --build build
 ```
 
 **Option 3: Standalone (No CMake)**
+
 ```cmd
 build.cmd
 ```
@@ -195,14 +212,18 @@ codediff.nvim/
 ## Troubleshooting
 
 ### "CMake not found"
+
 Use standalone build:
+
 ```bash
 ./build.sh          # Unix/Linux/macOS
 build.cmd           # Windows
 ```
 
 ### "No compiler found"
+
 Install one:
+
 - **Linux**: `sudo apt-get install build-essential`
 - **macOS**: `xcode-select --install`
 - **Windows**: Install Visual Studio or MinGW-w64
@@ -212,6 +233,7 @@ Install one:
 ## Dependencies
 
 **None!** All dependencies are bundled:
+
 - ✅ utf8proc (bundled in `libvscode-diff/vendor/`)
 - ✅ No external libraries required
 - ✅ Works on Windows/Linux/macOS out of the box
@@ -220,10 +242,10 @@ Install one:
 
 ## Summary
 
-| Method | Command | Best For |
-|--------|---------|----------|
-| **Make + CMake** | `make` | Most users, CI/CD |
-| **CMake direct** | `cmake -B build && cmake --build build` | Power users, IDEs |
-| **Standalone** | `./libvscode-diff/build.sh` | No CMake, quick builds |
+| Method           | Command                                 | Best For               |
+| ---------------- | --------------------------------------- | ---------------------- |
+| **Make + CMake** | `make`                                  | Most users, CI/CD      |
+| **CMake direct** | `cmake -B build && cmake --build build` | Power users, IDEs      |
+| **Standalone**   | `./libvscode-diff/build.sh`             | No CMake, quick builds |
 
 **Recommended:** Use `make` for the best experience!

@@ -5,7 +5,9 @@ Integration tests for codediff.nvim using [plenary.nvim](https://github.com/nvim
 ## Test Coverage
 
 ### ✅ FFI Integration (ffi_integration_spec.lua)
+
 C ↔ Lua boundary validation:
+
 - Data structure conversion
 - Memory management (no leaks)
 - Edge cases (empty diffs, large files)
@@ -13,7 +15,9 @@ C ↔ Lua boundary validation:
 **10 tests**
 
 ### ✅ Git Integration (git_integration_spec.lua)
+
 Git operations and async handling:
+
 - Repository detection
 - Async callbacks
 - Error handling for invalid revisions
@@ -23,7 +27,9 @@ Git operations and async handling:
 **9 tests**
 
 ### ✅ Installer (installer_spec.lua)
+
 Automatic binary installation and version management:
+
 - Module API validation
 - VERSION loading from version.lua
 - Library path construction
@@ -34,7 +40,9 @@ Automatic binary installation and version management:
 **10 tests**
 
 ### ✅ Auto-scroll (autoscroll_spec.lua)
+
 Diff view scrolling behavior:
+
 - Scroll to first change
 - Window centering
 - Scroll sync activation
@@ -42,7 +50,9 @@ Diff view scrolling behavior:
 **5 tests**
 
 ### ✅ Semantic Tokens (render/semantic_tokens_spec.lua)
+
 LSP integration and rendering:
+
 - Module compatibility checks
 - Virtual file URL handling
 - Namespace management
@@ -52,11 +62,13 @@ LSP integration and rendering:
 ## Running Tests
 
 ### All tests:
+
 ```bash
 ./tests/run_plenary_tests.sh
 ```
 
 ### Individual spec:
+
 ```bash
 nvim --headless --noplugin -u tests/init.lua \
   -c "lua require('plenary.test_harness').test_directory('tests/ffi_integration_spec.lua')"
@@ -65,6 +77,7 @@ nvim --headless --noplugin -u tests/init.lua \
 ## Test Philosophy
 
 Focus on **integration points** that C tests cannot validate:
+
 - FFI boundary integrity
 - Lua async operations
 - System integration (git)

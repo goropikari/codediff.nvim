@@ -1,6 +1,6 @@
 # Steps 2-3: Line-Level Diff Optimization - Development Log
 
-**Status:** ✅ **COMPLETE - 100% VSCODE PARITY**  
+**Status:** ✅ **COMPLETE - 100% VSCODE PARITY**\
 **Last Updated:** 2025-10-25
 
 ---
@@ -10,6 +10,7 @@
 Successfully implemented and tested the complete line-level optimization pipeline (Steps 1+2+3) with full VSCode parity. This represents the entire line-level diff algorithm used by VSCode before character-level refinement.
 
 **Key Achievements:**
+
 - ✅ 21/21 tests passing (11 Myers + 10 Line Optimization)
 - ✅ 100% VSCode algorithm parity verified
 - ✅ Fixed critical capacity bug in Myers algorithm
@@ -26,6 +27,7 @@ Successfully implemented and tested the complete line-level optimization pipelin
 After thorough analysis of VSCode's TypeScript source code, we have complete clarity on the pipeline:
 
 **VSCode's Actual Call Chain:**
+
 ```typescript
 // File: defaultLinesDiffComputer.ts (line-level)
 const diffs = myersDiffAlgorithm.compute(lines1, lines2);           // Step 1
@@ -36,6 +38,7 @@ const final = removeVeryShortMatchingLinesBetweenDiffs(            // Step 3
 ```
 
 **Step 2: `optimizeSequenceDiffs` - Internal Structure:**
+
 ```typescript
 // File: heuristicSequenceOptimizations.ts
 export function optimizeSequenceDiffs(seq1, seq2, diffs) {
@@ -55,11 +58,13 @@ export function optimizeSequenceDiffs(seq1, seq2, diffs) {
 ### Our Initial Misunderstanding vs. Reality
 
 **What We Initially Thought:**
+
 - Step 2 outputs boundary-shifted diffs only
 - Step 2 is a standalone testable unit
 - Step 3 is completely separate from Step 2
 
 **The Reality:**
+
 - Step 2 (`optimizeSequenceDiffs`) is a composite function that orchestrates 2 sub-algorithms
 - Step 2 performs boundary shifting and joining via shifting, but **does NOT** call `removeShortMatches`
 - `removeShortMatches` is a separate exported function (not part of the Step 1-2-3 pipeline for line-level)
@@ -81,10 +86,12 @@ export function optimizeSequenceDiffs(seq1, seq2, diffs) {
 ### Step 1: Myers Algorithm (`myers_diff_algorithm`)
 
 **What It Does:**
+
 - Computes minimal edit distance using O(ND) Myers algorithm
 - Returns sequence of diff blocks: `[seq1[a,b) -> seq2[c,d), ...]`
 
 **Critical Bug Fixed (2025-10-25):**
+
 ```c
 // BUG: capacity field was uninitialized in 3 places
 SequenceDiffArray* result = malloc(sizeof(SequenceDiffArray));
@@ -102,16 +109,19 @@ result->capacity = diff_count;
 **Composite Function with 2 Sub-steps:**
 
 #### 2A. `joinSequenceDiffsByShifting` (called 2x)
+
 - **Purpose:** Merge insertion/deletion diffs by shifting boundaries
 - **Algorithm:** Two-pass approach (left shift, then right shift)
 - **Limitation:** Only works on pure insertions/deletions (one range empty)
 
 #### 2B. `shiftSequenceDiffs`
+
 - **Purpose:** Move diff boundaries to better positions (e.g., word/line boundaries)
 - **Algorithm:** Evaluate boundary scores within shift limit (max 100 positions)
 - **Limitation:** Only works on insertions/deletions
 
 **Why Step 2 Is Hard to Test Directly:**
+
 - Both sub-steps primarily benefit character-level refinement (Step 4)
 - Sub-steps have limited visual effect on line-level diffs
 - Most test cases either show no change or trigger Step 3 instead
@@ -121,6 +131,7 @@ result->capacity = diff_count;
 **Purpose:** Join diffs separated by very short matching content
 
 **Algorithm:**
+
 ```c
 // Iterate up to 10 times for convergence
 for (int iteration = 0; iteration < 10; iteration++) {
@@ -146,11 +157,13 @@ for (int iteration = 0; iteration < 10; iteration++) {
 ```
 
 **Key Rules:**
+
 1. Gap must have ≤4 non-whitespace characters (whitespace ignored)
 2. At least ONE diff must have total range sum (seq1_len + seq2_len) > 5
 3. Iterates until convergence (max 10 iterations)
 
 **Why This Is the Main Line-Level Optimization:**
+
 - Most visible effect on diff output
 - Removes "noise" from small separators (blank lines, braces, etc.)
 - Produces cleaner, more readable diffs for users
@@ -230,11 +243,13 @@ TEST(test_name) {
 ### 2025-10-24: Initial Implementation
 
 **Morning:** First iteration with line arrays
+
 - Implemented basic `optimizeSequenceDiffs` with line arrays
 - Single-pass shifting, gap threshold ≤3
 - Not production-ready
 
 **Evening:** Complete rewrite with ISequence
+
 - Rewrote all functions to use ISequence abstraction
 - Two-pass `joinSequenceDiffsByShifting`
 - Correct ≤2 gap threshold in `removeShortMatches`
@@ -242,6 +257,7 @@ TEST(test_name) {
 - 10 comprehensive tests written
 
 **Night:** Test refinement and debugging
+
 - Fixed test expectations
 - Verified VSCode parity
 - All tests passing
@@ -249,11 +265,13 @@ TEST(test_name) {
 ### 2025-10-25: Critical Fixes and Enhancement
 
 **Morning:** Memory corruption debugging
+
 - Discovered heap corruption when running tests
 - Used valgrind to identify root cause
 - Found uninitialized `capacity` field in Myers algorithm
 
 **Fixed:** Added capacity initialization in 3 places in `myers.c`:
+
 ```c
 result->capacity = 0;        // For empty case
 result->capacity = 1;        // For single-diff case  
@@ -261,11 +279,13 @@ result->capacity = diff_count;  // For general case
 ```
 
 **Enhanced:** Test visualization
+
 - Added `print_sequence_diff_array()` calls after each step
 - Shows intermediate results for debugging
 - Proper memory management (don't free intermediate results too early)
 
-**Result:** 
+**Result:**
+
 - ✅ All 21 tests passing
 - ✅ Zero memory leaks
 - ✅ Clean valgrind output
@@ -294,6 +314,7 @@ result->capacity = diff_count;  // For general case
 ```
 
 **Analysis:** Step 3 successfully merged the two diffs because:
+
 - Gap between diffs: 2 blank lines = 0 non-whitespace chars (≤4 ✓)
 - First diff total range: 4 + 4 = 8 (>5 ✓) — **Triggers the join condition**
 - Second diff total range: 1 + 1 = 2 (≤5)
@@ -304,17 +325,20 @@ result->capacity = diff_count;  // For general case
 ## Next Steps
 
 ### Immediate (Complete)
+
 - ✅ Fix Myers capacity bug
 - ✅ Add intermediate result printing
 - ✅ Verify all tests pass
 - ✅ Update Makefile
 
 ### Short Term
+
 - Document the exact VSCode logic for `removeVeryShortMatchingLinesBetweenDiffs`
 - Consider edge case where total merged size might matter
 - Prepare for Step 4 (character-level refinement)
 
 ### Long Term (Step 4)
+
 - Implement `refineCharChanges` for character-level diffs
 - Reuse Steps 1-2-3 with CharSequence
 - Add character-level mapping tests

@@ -67,6 +67,7 @@ node vscode-diff.mjs test1.txt test2.txt
 ### Repository Analysis
 
 Located the core diff algorithm in VSCode:
+
 - **Main file:** `src/vs/editor/common/diff/defaultLinesDiffComputer/defaultLinesDiffComputer.ts`
 - **Key function:** `computeDiff(originalLines, modifiedLines, options)`
 - **Dependencies:** Base utilities and core editor types
@@ -74,6 +75,7 @@ Located the core diff algorithm in VSCode:
 ### Extraction Process
 
 Used sparse Git checkout to minimize download size:
+
 ```bash
 git clone --depth 1 --filter=blob:none --sparse https://github.com/microsoft/vscode.git
 git sparse-checkout set src/vs/editor/common/diff src/vs/base/common src/vs/editor/common/core
@@ -82,6 +84,7 @@ git sparse-checkout set src/vs/editor/common/diff src/vs/base/common src/vs/edit
 ### Bundling Strategy
 
 Created a wrapper script and bundled with esbuild:
+
 - **Input:** TypeScript wrapper + VSCode source code
 - **Output:** Single ESM JavaScript file (~239KB)
 - **Bundler:** esbuild (fast, zero-config)
@@ -158,17 +161,20 @@ Since both tools use the **identical output format**, you can:
 ## Files Generated
 
 ### 1. Build Script
+
 - **Location:** `scripts/build-vscode-diff.sh`
 - **Purpose:** Automated extraction and bundling
 - **Size:** ~4KB
 
 ### 2. Standalone VSCode Diff Tool
+
 - **Example:** `/tmp/test-build/my-vscode-diff.mjs`
 - **Size:** 238.9KB
 - **Runtime:** Node.js (ESM)
 - **Dependencies:** None (fully bundled)
 
 ### 3. Our C Diff Tool
+
 - **Location:** `c-diff-core/build/diff`
 - **Built via:** `make diff-tool`
 - **Size:** Varies by platform
@@ -185,6 +191,7 @@ Since both tools use the **identical output format**, you can:
 ### For CI/CD
 
 Consider adding a test that:
+
 1. Runs VSCode diff tool
 2. Runs our C diff tool
 3. Compares algorithmic results
@@ -193,6 +200,7 @@ Consider adding a test that:
 ## Testing Examples
 
 ### Simple Text Change
+
 ```bash
 # Input files
 echo -e "Hello World\nThis is a test file\nLine 3\nLine 4\nLine 5" > test1.txt
@@ -206,6 +214,7 @@ node vscode-diff.mjs test1.txt test2.txt
 ```
 
 ### Code Move Detection
+
 ```bash
 # Create files with function reordering
 # VSCode detects moves when computeMoves: true
@@ -217,6 +226,7 @@ node vscode-diff.mjs code_before.js code_after.js
 Extracting VSCode's diff algorithm is not only possible but **remarkably easy**. The automated build script makes it a single command to generate a standalone, dependency-free JavaScript executable that can serve as a perfect source of truth for validating our C implementation.
 
 The ~239KB bundle is small enough to:
+
 - Check into the repo (if desired)
 - Include in test fixtures
 - Distribute with documentation

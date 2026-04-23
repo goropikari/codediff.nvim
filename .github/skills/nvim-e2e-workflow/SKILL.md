@@ -29,6 +29,7 @@ github-mcp-server-issue_read(method="get", owner="esmuellert", repo="vscode-diff
 ```
 
 Then search the codebase for relevant code:
+
 ```bash
 grep -r "pattern" lua/codediff/
 ```
@@ -74,6 +75,7 @@ return {
 ```
 
 Run it with:
+
 ```bash
 SCENARIO_FILE=/tmp/repro.lua nvim --headless -u tests/init.lua -c "luafile scripts/nvim-e2e.lua" -c "qa!" 2>&1
 ```
@@ -87,11 +89,13 @@ SCENARIO_FILE=/tmp/repro.lua nvim --headless -u tests/init.lua -c "luafile scrip
 ### Phase 4: Validate the Fix
 
 Run the same scenario - it should now pass:
+
 ```bash
 SCENARIO_FILE=/tmp/repro.lua nvim --headless -u tests/init.lua -c "luafile scripts/nvim-e2e.lua" -c "qa!" 2>&1
 ```
 
 Then run the full test suite:
+
 ```bash
 ./tests/run_plenary_tests.sh
 ```
@@ -310,21 +314,25 @@ return {
 ## Quick Commands
 
 **Run a scenario:**
+
 ```bash
 SCENARIO_FILE=/tmp/scenario.lua nvim --headless -u tests/init.lua -c "luafile scripts/nvim-e2e.lua" -c "qa!" 2>&1
 ```
 
 **Quick inline check:**
+
 ```bash
 nvim --headless -u tests/init.lua -c "lua print(vim.inspect(require('codediff.config').options))" -c "qa!"
 ```
 
 **Run all tests:**
+
 ```bash
 ./tests/run_plenary_tests.sh
 ```
 
 **Run single test file:**
+
 ```bash
 nvim --headless --noplugin -u tests/init.lua \
   -c "lua require('plenary.test_harness').test_file('tests/explorer_spec.lua', { minimal_init = 'tests/init.lua' })"

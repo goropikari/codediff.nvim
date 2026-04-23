@@ -30,48 +30,63 @@ This notation represents a **line-level difference** between two files. It indic
 ### Examples
 
 #### Example 1: Single Line Change
+
 ```
 seq1[1,2) -> seq2[1,2)
 ```
+
 **Meaning:**
+
 - Line at index 1 (second line, 0-based) in the original file
 - Differs from line at index 1 in the modified file
 - Only one line is affected (2-1 = 1 line)
 
 #### Example 2: Multi-Line Change
+
 ```
 seq1[0,5) -> seq2[0,7)
 ```
+
 **Meaning:**
+
 - Lines 0-4 (5 lines) in the original file
 - Map to lines 0-6 (7 lines) in the modified file
 - Original had 5 lines, modified has 7 lines (2 lines inserted)
 
 #### Example 3: Insertion
+
 ```
 seq1[1,1) -> seq2[1,3)
 ```
+
 **Meaning:**
+
 - Empty range `[1,1)` in original (0 lines) = insertion point before index 1
 - Maps to `[1,3)` in modified (2 lines) = indices 1 and 2
 - **Result:** 2 lines inserted at position 1 (after first line)
 - Concrete: If original is `['a', 'b']`, modified is `['a', 'x', 'y', 'b']`
 
 #### Example 4: Deletion
+
 ```
 seq1[2,5) -> seq2[2,2)
 ```
+
 **Meaning:**
+
 - Range `[2,5)` in original (3 lines) = indices 2, 3, 4
 - Empty range `[2,2)` in modified (0 lines) = deletion occurred
 - **Result:** 3 lines deleted starting at position 2
 
 #### Example 5: Multiple Diffs
+
 ```
 [0] seq1[1,2) -> seq2[1,2)
 [1] seq1[4,5) -> seq2[4,5)
 ```
+
 **Meaning:**
+
 - Two separate diff regions
 - Lines 1 and 4 are different
 - Lines 2-3 are the same (gap between diffs)
@@ -84,7 +99,7 @@ The exclusive end index provides several benefits:
    - `[1,1)` means "the position just before index 1"
    - Equivalent to `array.insert(1, item)` in most languages
    - Visual: `['a', 'b', 'c']` → insert at `[1,1)` → `['a', 'x', 'b', 'c']`
-   
+
 2. **Length calculation**: `end - start` gives the length directly
 
 3. **Concatenation**: `[0,5)` + `[5,10)` = `[0,10)` with no gap or overlap
@@ -135,15 +150,19 @@ This notation represents a **character-level difference** within lines, providin
 ### Examples
 
 #### Example 1: Single Word Change
+
 ```
 L1:C7-L1:C12 -> L1:C7-L1:C15
 ```
+
 **Meaning:**
+
 - **Original**: Line 1, columns 7-11 (5 characters)
 - **Modified**: Line 1, columns 7-14 (8 characters)
 - A word at position 7 was changed from 5 to 8 characters
 
 **Concrete text:**
+
 ```
 Original: "hello world"
            123456789...
@@ -155,16 +174,20 @@ Modified: "hello universe"
 ```
 
 #### Example 2: Multiple Character Changes
+
 ```
 [0] L1:C7-L1:C9  -> L1:C7-L1:C10
 [1] L1:C10-L1:C12 -> L1:C11-L1:C12
 ```
+
 **Meaning:**
+
 - **Mapping 0**: Original chars at columns 7-8 map to modified chars at columns 7-9
 - **Mapping 1**: Original chars at columns 10-11 map to modified char at column 11
 - Two distinct character-level changes detected within the same line
 
 **Visual representation:**
+
 ```
 Original: "The quick brown fox"
            123456789...
@@ -176,10 +199,13 @@ Modified: "The quick red fox"
 ```
 
 #### Example 3: Multi-Line Character Range
+
 ```
 L2:C15-L3:C5 -> L2:C15-L3:C8
 ```
+
 **Meaning:**
+
 - Change spans multiple lines
 - Original: From line 2, column 15 to line 3, column 4
 - Modified: From line 2, column 15 to line 3, column 7
@@ -204,6 +230,7 @@ This matches how text editors display cursor positions.
 ### Line-Level Notation (Steps 1-3)
 
 Used in:
+
 - **Step 1**: Myers algorithm output
 - **Step 2**: Optimized sequence diffs
 - **Step 3**: After removing short matches
@@ -215,6 +242,7 @@ Used in:
 ### Character-Level Notation (Step 4+)
 
 Used in:
+
 - **Step 4**: Character-level refinement output
 - **Step 7**: Render plan generation (for precise highlighting)
 
@@ -241,6 +269,7 @@ Character-Level (precise):
 ```
 
 **Example transformation:**
+
 ```
 Input:
   Original line 1: "hello world"
@@ -265,12 +294,14 @@ The line-level notation tells us **which lines** changed. The character-level no
 Character-level mappings are typically merged during rendering (Step 7) for visual clarity:
 
 **Character mappings (raw):**
+
 ```
 [0] L1:C7-L1:C9
 [1] L1:C10-L1:C12
 ```
 
 **Rendered highlight (merged):**
+
 ```
 L1:C7-L1:C12  (one continuous highlight block)
 ```
@@ -312,13 +343,13 @@ Character mappings: 3 character mapping(s)
 
 ## Summary
 
-| Aspect | Line-Level | Character-Level |
-|--------|-----------|-----------------|
-| **Format** | `seq1[start,end) -> seq2[start,end)` | `L{line}:C{col}-L{line}:C{col} -> ...` |
-| **Granularity** | Lines | Characters |
-| **Indexing** | 0-based | 1-based (for readability) |
-| **Steps** | Steps 1-3 | Step 4+ |
-| **Purpose** | Identify changed lines | Precise highlighting |
-| **Printer** | `print_sequence_diff_array()` | `print_range_mapping_array()` |
+| Aspect          | Line-Level                           | Character-Level                        |
+| --------------- | ------------------------------------ | -------------------------------------- |
+| **Format**      | `seq1[start,end) -> seq2[start,end)` | `L{line}:C{col}-L{line}:C{col} -> ...` |
+| **Granularity** | Lines                                | Characters                             |
+| **Indexing**    | 0-based                              | 1-based (for readability)              |
+| **Steps**       | Steps 1-3                            | Step 4+                                |
+| **Purpose**     | Identify changed lines               | Precise highlighting                   |
+| **Printer**     | `print_sequence_diff_array()`        | `print_range_mapping_array()`          |
 
 Both notations use **half-open intervals** (exclusive end) for consistency and mathematical elegance. Together, they provide a complete picture of file differences from coarse line-level changes to fine-grained character-level edits.

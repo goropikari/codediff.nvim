@@ -1,5 +1,7 @@
 applyTo:
-  - docs/**
+
+- docs/**
+
 ---
 
 # Documentation Guidelines
