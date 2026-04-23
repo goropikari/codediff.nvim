@@ -58,6 +58,7 @@ $ readelf -d libvscode_diff.so | grep RUNPATH
 ```
 
 **Dynamic Linker Search Order:**
+
 1. `RUNPATH` paths (if set) → checks `$ORIGIN` (plugin folder)
 2. System default paths → `/lib`, `/usr/lib`, etc.
 3. Error if not found
@@ -83,6 +84,7 @@ endif()
 ### GitHub Actions Workflow
 
 **build-and-test.yml** (Linux builds only):
+
 ```yaml
 - name: Build library (Ubuntu in CentOS 7 Docker)
   run: |
@@ -102,6 +104,7 @@ endif()
 ```
 
 **release.yml** (rename with version and architecture):
+
 ```yaml
 - name: Prepare release assets
   run: |
@@ -281,12 +284,12 @@ If automatic download works, plugin will function correctly.
 
 ## Benefits
 
-✅ **Zero Configuration** - Works out of the box for all users  
-✅ **Maximum Compatibility** - CentOS 7 GLIBC 2.17 works everywhere  
-✅ **Minimal Overhead** - Only downloads if needed (~400KB)  
-✅ **Graceful Degradation** - Uses system library when available  
-✅ **Non-Breaking** - Existing working users unaffected  
-✅ **Industry Standard** - RPATH with `$ORIGIN` is widely used  
+✅ **Zero Configuration** - Works out of the box for all users\
+✅ **Maximum Compatibility** - CentOS 7 GLIBC 2.17 works everywhere\
+✅ **Minimal Overhead** - Only downloads if needed (~400KB)\
+✅ **Graceful Degradation** - Uses system library when available\
+✅ **Non-Breaking** - Existing working users unaffected\
+✅ **Industry Standard** - RPATH with `$ORIGIN` is widely used
 
 ---
 
@@ -321,6 +324,7 @@ If automatic download works, plugin will function correctly.
 **Cause**: System doesn't have libgomp, and automatic download failed.
 
 **Solution**:
+
 ```bash
 # Option 1: Install system package
 sudo apt install libgomp1          # Debian/Ubuntu
@@ -354,6 +358,7 @@ ldd libvscode_diff*.so | grep gomp
 ```
 
 Expected output:
+
 - **System**: `libgomp.so.1 => /lib/x86_64-linux-gnu/libgomp.so.1`
 - **Bundled**: `libgomp.so.1 => /path/to/plugin/libgomp.so.1`
 

@@ -1,6 +1,6 @@
 # VSCode-Style Diff Rendering for Neovim - MVP Implementation Plan
 
-**Generated:** 2025-10-22T06:19:27.645Z  
+**Generated:** 2025-10-22T06:19:27.645Z\
 **Updated:** 2025-10-22T06:51:00.000Z - **Character-level LCS now MANDATORY for MVP**
 
 ---
@@ -22,13 +22,15 @@ Without the two-tier highlighting system (light backgrounds + deep character hig
 These two components are the **absolute foundation** of this project. If either is wrong, the entire implementation will fail:
 
 ### 1. Data Structure (Step 2)
+
 - **Source of Truth**: VSCode's `src/vs/editor/common/diff/rangeMapping.ts`
 - **What It Does**: Defines how diff results are stored
 - **Why Critical**: All subsequent code depends on this structure being correct
 - **Key Classes to Match**: `DetailedLineRangeMapping`, `RangeMapping`
 
 ### 2. Highlight Groups (Step 7 Lua)
-- **Source of Truth**: 
+
+- **Source of Truth**:
   - VSCode's `src/vs/editor/browser/widget/diffEditor/registrations.contribution.ts` (decoration registration)
   - VSCode's `src/vs/editor/browser/widget/diffEditor/style.css` (CSS classes)
 - **What It Does**: Defines the visual appearance of diff highlighting
@@ -47,6 +49,7 @@ These two components are the **absolute foundation** of this project. If either 
 ## 🎯 Project Goal
 
 Build an MVP Neovim plugin that mimics VSCode's inline diff rendering by:
+
 1. Computing diff and render plan in **C** (for performance)
 2. Passing the render plan to **Lua**
 3. Using Lua to apply highlights, filler lines, and virtual text via Neovim APIs
@@ -85,13 +88,13 @@ nvim-vscode-diff/
 
 Our implementation mimics VSCode's diff rendering architecture:
 
-| **Our Component**          | **VSCode Counterpart**                                                                                     | **Purpose** |
-|----------------------------|------------------------------------------------------------------------------------------------------------|-------------|
-| `c-diff-core/diff_core.c`  | `src/vs/editor/common/diff/algorithms/diffAlgorithm.ts`<br>`src/vs/editor/common/diff/standardLinesDiffComputer.ts` | Diff computation |
-| `lua/vscode-diff/render.lua` | `src/vs/editor/browser/widget/diffEditor/components/diffEditorDecorations.ts` | Apply decorations to buffers |
-| Render Plan Data Structure | `src/vs/editor/common/diff/rangeMapping.ts`<br>(`DetailedLineRangeMapping`, `RangeMapping`) | **CRITICAL**: Data model for diff results |
-| Highlight Groups           | `src/vs/editor/browser/widget/diffEditor/registrations.contribution.ts`<br>`src/vs/editor/browser/widget/diffEditor/style.css` | **CRITICAL**: CSS classes for visual appearance |
-| Filler Lines (Virtual Text) | `src/vs/editor/browser/widget/diffEditor/components/diffEditorViewZones/` | Line alignment logic |
+| **Our Component**            | **VSCode Counterpart**                                                                                                         | **Purpose**                                     |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------- |
+| `c-diff-core/diff_core.c`    | `src/vs/editor/common/diff/algorithms/diffAlgorithm.ts`<br>`src/vs/editor/common/diff/standardLinesDiffComputer.ts`            | Diff computation                                |
+| `lua/vscode-diff/render.lua` | `src/vs/editor/browser/widget/diffEditor/components/diffEditorDecorations.ts`                                                  | Apply decorations to buffers                    |
+| Render Plan Data Structure   | `src/vs/editor/common/diff/rangeMapping.ts`<br>(`DetailedLineRangeMapping`, `RangeMapping`)                                    | **CRITICAL**: Data model for diff results       |
+| Highlight Groups             | `src/vs/editor/browser/widget/diffEditor/registrations.contribution.ts`<br>`src/vs/editor/browser/widget/diffEditor/style.css` | **CRITICAL**: CSS classes for visual appearance |
+| Filler Lines (Virtual Text)  | `src/vs/editor/browser/widget/diffEditor/components/diffEditorViewZones/`                                                      | Line alignment logic                            |
 
 **VSCode Repo:** https://github.com/microsoft/vscode
 
@@ -102,13 +105,17 @@ Our implementation mimics VSCode's diff rendering architecture:
 These two components are the **foundation** of the entire system. If these are wrong, everything else will fail:
 
 ### 1. Data Structure (Step 2)
+
 **VSCode Source of Truth:**
+
 - File: `src/vs/editor/common/diff/rangeMapping.ts`
 - Classes: `DetailedLineRangeMapping`, `RangeMapping`
 - Our C structs MUST match this design exactly
 
 ### 2. Highlight Groups (Step 7 Lua)
+
 **VSCode Source of Truth:**
+
 - Decoration registration: `src/vs/editor/browser/widget/diffEditor/registrations.contribution.ts`
 - CSS styling: `src/vs/editor/browser/widget/diffEditor/style.css`
 - **Only 4 highlight types** (NOT 5):
@@ -127,6 +134,7 @@ These two components are the **foundation** of the entire system. If these are w
 **Objective:** Create project structure and verify C compilation works.
 
 **Tasks:**
+
 1. Create directory structure as shown above
 2. Create `Makefile` for building C module
 3. Create minimal `diff_core.c` with a test function
@@ -135,6 +143,7 @@ These two components are the **foundation** of the entire system. If these are w
 **Files to Create:**
 
 **`Makefile`:**
+
 ```makefile
 # Detect OS
 UNAME_S := $(shell uname -s)
@@ -177,6 +186,7 @@ clean:
 ```
 
 **`c-diff-core/diff_core.h`:**
+
 ```c
 #ifndef DIFF_CORE_H
 #define DIFF_CORE_H
@@ -194,6 +204,7 @@ const char* diff_core_get_version(void);
 ```
 
 **`c-diff-core/diff_core.c`:**
+
 ```c
 #include "diff_core.h"
 
@@ -203,6 +214,7 @@ const char* diff_core_get_version(void) {
 ```
 
 **`c-diff-core/test_diff_core.c`:**
+
 ```c
 #include <stdio.h>
 #include <string.h>
@@ -224,6 +236,7 @@ int main(void) {
 ```
 
 **Validation:**
+
 ```bash
 # Build C module
 make clean && make
@@ -247,13 +260,15 @@ make test
 
 **Objective:** Define the C data structure that represents the diff render plan.
 
-**VSCode Source of Truth:** 
+**VSCode Source of Truth:**
+
 - **Primary Reference**: `src/vs/editor/common/diff/rangeMapping.ts`
   - `DetailedLineRangeMapping` class (line-level mappings with character changes)
   - `RangeMapping` class (character-level change ranges)
   - `LineRange` class (line range representation)
-  
+
 **VSCode's Data Model:**
+
 ```typescript
 // From rangeMapping.ts
 class DetailedLineRangeMapping {
@@ -271,6 +286,7 @@ class RangeMapping {
 **Our C Translation:**
 
 **Update `c-diff-core/diff_core.h`:**
+
 ```c
 #ifndef DIFF_CORE_H
 #define DIFF_CORE_H
@@ -346,6 +362,7 @@ void diff_render_plan_free(DiffRenderPlan* plan);
 ```
 
 **Update `c-diff-core/diff_core.c`:**
+
 ```c
 #include "diff_core.h"
 #include <stdlib.h>
@@ -382,6 +399,7 @@ void diff_render_plan_free(DiffRenderPlan* plan) {
 ```
 
 **Update `c-diff-core/test_diff_core.c`:**
+
 ```c
 #include <stdio.h>
 #include <string.h>
@@ -414,6 +432,7 @@ int main(void) {
 ```
 
 **Validation:**
+
 ```bash
 make test
 
@@ -432,16 +451,19 @@ make test
 
 **Objective:** Implement line-level diff using Myers algorithm.
 
-**VSCode Reference:** 
+**VSCode Reference:**
+
 - `src/vs/editor/common/diff/algorithms/myersDiffAlgorithm.ts`
 - `src/vs/base/common/diff/diff.ts`
 
 **Tasks:**
+
 1. Implement Myers diff for line-level changes
 2. Generate line change types (ADDED, REMOVED, MODIFIED, UNCHANGED)
 3. Add unit tests with simple file fixtures
 
 **Update `c-diff-core/diff_core.h`:**
+
 ```c
 // Add this function declaration:
 
@@ -452,6 +474,7 @@ DiffRenderPlan* diff_compute(const char** lines_a, size_t lines_a_count,
 ```
 
 **Update `c-diff-core/diff_core.c`:**
+
 ```c
 // Add Myers diff implementation (simplified version)
 // Full implementation would be ~200-300 lines
@@ -519,6 +542,7 @@ DiffRenderPlan* diff_compute(const char** lines_a, size_t lines_a_count,
 **Create Test Fixtures:**
 
 **`tests/fixtures/file_a.txt`:**
+
 ```
 function hello() {
   console.log("Hello");
@@ -527,6 +551,7 @@ function hello() {
 ```
 
 **`tests/fixtures/file_b.txt`:**
+
 ```
 function hello() {
   console.log("Hello, World!");
@@ -535,6 +560,7 @@ function hello() {
 ```
 
 **Update `c-diff-core/test_diff_core.c`:**
+
 ```c
 void test_simple_diff(void) {
     const char* lines_a[] = {
@@ -581,6 +607,7 @@ int main(void) {
 ```
 
 **Validation:**
+
 ```bash
 make test
 
@@ -603,11 +630,13 @@ make test
 **Objective:** For MODIFIED lines, compute character-level changes using LCS.
 
 **VSCode Source of Truth:**
+
 - **Algorithm**: `src/vs/editor/common/diff/algorithms/diffAlgorithm.ts`
 - **Integration**: `src/vs/editor/common/diff/linesDiffComputer.ts` (computeCharChanges method)
 - **Data Model**: `src/vs/editor/common/diff/rangeMapping.ts` (RangeMapping class represents character-level changes)
 
 **VSCode's Two-Tier Highlighting System:**
+
 1. **Line-level background** (light color): Entire modified line
    - Uses `line-insert` class (light green) or `line-delete` class (light red)
 2. **Character-level foreground** (deep/dark color): Only changed characters
@@ -616,12 +645,14 @@ make test
 **Algorithm Overview:**
 
 For two modified lines:
+
 ```
 Old: "const oldValue = 42;"
 New: "const newValue = 42;"
 ```
 
 Process:
+
 1. **LCS** finds common parts: `"const "`, `"Value = 42;"`
 2. **Diff parts**: `"old"` (deleted) vs `"new"` (added)
 3. **Generate highlights**:
@@ -757,21 +788,22 @@ void test_char_level_diff(void) {
 ```
 
 **VSCode Implementation Reference:**
+
 - Study `src/vs/editor/common/diff/algorithms/diffAlgorithm.ts` for the exact LCS logic
 - The core algorithm is similar to what we described, but VSCode has additional optimizations
 - For MVP, a straightforward LCS implementation is sufficient
-            found_right_char = 1;
-        }
-    }
-    
-    assert(found_left_char == 1);
-    assert(found_right_char == 1);
-    
-    diff_render_plan_free(plan);
-    printf("✓ Character-level diff test passed (LCS working!)\n");
-}
-```
+  found_right_char = 1;
+  }
+  }
 
+  assert(found_left_char == 1);
+  assert(found_right_char == 1);
+
+  diff_render_plan_free(plan);
+  printf("✓ Character-level diff test passed (LCS working!)\n");
+  }
+
+````
 **Validation:** 
 ```bash
 make test
@@ -783,17 +815,19 @@ make test
 # ✓ Simple diff test passed
 # ✓ Character-level diff test passed (LCS working!)
 # All tests passed!
-```
+````
 
 **Visual Result:**
 
 When viewing a modified line like:
+
 ```
 Old: "const oldValue = 42;"
 New: "const newValue = 42;"
 ```
 
 You will see:
+
 - **Left buffer**: Light red background on entire line + **Dark red** on "old" only
 - **Right buffer**: Light green background on entire line + **Dark green** on "new" only
 
@@ -806,19 +840,23 @@ You will see:
 **Objective:** Compute where to insert filler lines for proper alignment.
 
 **VSCode Reference:**
+
 - `src/vs/editor/browser/widget/diffEditorWidget.ts` (line alignment logic)
 
 **Tasks:**
+
 1. Compute filler line positions based on diff
 2. Populate FillerLine arrays in render plan
 3. Add tests
 
 **Logic:**
+
 - If left has line removed, insert filler in right at that position
 - If right has line added, insert filler in left at that position
 - This keeps line numbers aligned
 
 **Update `c-diff-core/diff_core.c`:**
+
 ```c
 // Add logic to populate filler_lines in diff_compute
 // Example: if line 5 is REMOVED on left, add filler to right after line 4
@@ -833,11 +871,13 @@ You will see:
 **Objective:** Create Lua wrapper to call C functions via FFI.
 
 **Tasks:**
+
 1. Load shared library in Lua
 2. Define FFI bindings
 3. Call C functions and retrieve render plan
 
 **Create `lua/vscode-diff/init.lua`:**
+
 ```lua
 local ffi = require("ffi")
 local M = {}
@@ -981,6 +1021,7 @@ return M
 ```
 
 **Create `tests/test_render.lua`:**
+
 ```lua
 local diff = require("vscode-diff")
 
@@ -1008,6 +1049,7 @@ print("✓ Lua FFI test passed")
 ```
 
 **Validation:**
+
 ```bash
 # Build C module
 make clean && make
@@ -1030,15 +1072,18 @@ nvim --headless -c "luafile tests/test_render.lua" -c "quit"
 **Objective:** Implement Lua logic to apply render plan to Neovim buffers.
 
 **VSCode Reference:**
+
 - `src/vs/editor/browser/widget/diffEditorDecorations.ts`
 
 **Tasks:**
+
 1. Create/configure two side-by-side buffers
 2. Apply highlights using `nvim_buf_add_highlight`
 3. Insert filler lines using virtual text (`nvim_buf_set_extmark`)
 4. Set buffers to read-only
 
 **Create `lua/vscode-diff/render.lua`:**
+
 ```lua
 local M = {}
 
@@ -1152,6 +1197,7 @@ return M
 **Objective:** Create plugin entry point and make it installable via Lazy.nvim.
 
 **Create `plugin/vscode-diff.lua`:**
+
 ```lua
 -- Plugin entry point for Lazy.nvim
 
@@ -1181,7 +1227,8 @@ end, { nargs = "*" })
 ```
 
 **Create `README.md`:**
-```markdown
+
+````markdown
 # nvim-vscode-diff
 
 VSCode-style inline diff rendering for Neovim.
@@ -1199,6 +1246,7 @@ Using [Lazy.nvim](https://github.com/folke/lazy.nvim):
   end
 }
 ```
+````
 
 ## Usage
 
@@ -1220,8 +1268,8 @@ Run tests:
 make test  # C tests
 nvim --headless -c "luafile tests/test_render.lua" -c "quit"  # Lua tests
 ```
-```
 
+````
 **Validation:**
 ```bash
 # Install plugin with Lazy.nvim (manual test)
@@ -1229,7 +1277,7 @@ nvim --headless -c "luafile tests/test_render.lua" -c "quit"  # Lua tests
 
 # Or test locally:
 nvim -c "set rtp+=." -c "CodeDiff tests/fixtures/file_a.txt tests/fixtures/file_b.txt"
-```
+````
 
 ---
 
@@ -1238,6 +1286,7 @@ nvim -c "set rtp+=." -c "CodeDiff tests/fixtures/file_a.txt tests/fixtures/file_
 **Objective:** Comprehensive E2E test with headless Neovim.
 
 **Create `tests/e2e_test.lua`:**
+
 ```lua
 -- E2E test script
 vim.o.loadplugins = true
@@ -1265,6 +1314,7 @@ vim.cmd("quit")
 ```
 
 **Validation:**
+
 ```bash
 nvim --headless -c "luafile tests/e2e_test.lua"
 

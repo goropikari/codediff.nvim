@@ -39,11 +39,12 @@ https://github.com/user-attachments/assets/64c41f01-dffe-4318-bce4-16eec8de356e
 - Neovim >= 0.7.0 (for Lua FFI support; 0.10+ recommended for vim.system)
 - Git (for git diff features)
 - `curl` or `wget` (for automatic binary download)
-**No compiler required!** The plugin automatically downloads pre-built binaries from GitHub releases.
+  **No compiler required!** The plugin automatically downloads pre-built binaries from GitHub releases.
 
 ### Using lazy.nvim
 
 **Minimal installation:**
+
 ```lua
 {
   "esmuellert/codediff.nvim",
@@ -54,6 +55,7 @@ https://github.com/user-attachments/assets/64c41f01-dffe-4318-bce4-16eec8de356e
 > **Note:** The plugin automatically adapts to your colorscheme's background (dark/light). It uses `DiffAdd` and `DiffDelete` for line-level diffs, and auto-adjusts brightness for character-level highlights (1.4x brighter for dark themes, 0.92x darker for light themes). See [Highlight Groups](#highlight-groups) for customization.
 
 **With custom configuration:**
+
 ```lua
 {
   "esmuellert/codediff.nvim",
@@ -219,11 +221,13 @@ The C library will be downloaded automatically on first use. No `build` step nee
 The plugin automatically manages the C library installation:
 
 **Automatic Updates:**
+
 - The library is automatically downloaded on first use
 - When you update the plugin to a new version, the library is automatically updated to match
 - No manual intervention required!
 
 **Manual Installation Commands:**
+
 ```vim
 " Install/update the library manually
 :CodeDiff install
@@ -240,11 +244,13 @@ The installer reads the `VERSION` file to download the matching library version 
 If you prefer to install manually without a plugin manager:
 
 1. **Clone the repository:**
+
 ```bash
 git clone https://github.com/esmuellert/codediff.nvim ~/.local/share/nvim/codediff.nvim
 ```
 
 2. **Add to your Neovim runtime path in `init.lua`:**
+
 ```lua
 vim.opt.rtp:append("~/.local/share/nvim/codediff.nvim")
 ```
@@ -252,6 +258,7 @@ vim.opt.rtp:append("~/.local/share/nvim/codediff.nvim")
 3. **Install the C library:**
 
 The plugin requires a C library binary in the plugin root directory. The plugin auto-detects these filenames:
+
 - `libvscode_diff.so` or `libvscode_diff_<version>.so` (Linux/BSD)
 - `libvscode_diff.dylib` or `libvscode_diff_<version>.dylib` (macOS)
 - `libvscode_diff.dll` or `libvscode_diff_<version>.dll` (Windows)
@@ -265,6 +272,7 @@ Download the appropriate binary from the [GitHub releases page](https://github.c
 Build requirements: C compiler (GCC/Clang/MSVC/MinGW) or CMake 3.15+
 
 Using build scripts (no CMake required):
+
 ```bash
 # Linux/macOS/BSD
 ./build.sh
@@ -274,6 +282,7 @@ build.cmd
 ```
 
 Or using CMake:
+
 ```bash
 cmake -B build
 cmake --build build
@@ -356,11 +365,13 @@ Compare the current buffer with a git revision:
 ```
 
 **Requirements:**
+
 - Current buffer must be saved to a file
 - File must be in a git repository
 - Git revision must exist
 
 **Behavior:**
+
 - Left buffer: Git version (at specified revision) - readonly
 - Right buffer: Current buffer content - readonly
 - Opens in a new tab automatically
@@ -429,6 +440,7 @@ Review commits on a per-commit basis:
 The history panel shows a list of commits. Each commit can be expanded to show its changed files. Select a file to view the diff between the commit and its parent (`commit^` vs `commit`).
 
 **Options:**
+
 - `--reverse` or `-r`: Show commits in chronological order (oldest first) instead of reverse chronological. Useful for following development story from beginning to end, or reviewing PR changes in the order they were made.
 - `--base` or `-b`: Compare each commit against a fixed revision instead of its parent. Accepts any git revision (`HEAD`, branch name, commit hash) or `WORKING` for the current working tree.
 - `--inline` / `--side-by-side`: Override the diff layout for this invocation. These flags work with all `:CodeDiff` subcommands.
@@ -436,6 +448,7 @@ The history panel shows a list of commits. Each commit can be expanded to show i
 **Visual selection:** When called with a visual range (`:'<,'>CodeDiff history`), only commits that modified the selected lines are shown. This uses `git log -L` under the hood and is useful for tracing the evolution of a specific function or block in a large file.
 
 **History Keymaps:**
+
 - `i` - Toggle between list and tree view for files under commits
 
 ### Git Merge Tool
@@ -508,10 +521,10 @@ end)
 
 CodeDiff emits `User` autocmd events at key lifecycle points, allowing you to customize behavior without config flags:
 
-| Event | When | Data |
-|-------|------|------|
-| `CodeDiffOpen` | After diff view is fully ready | `tabpage`, `mode` |
-| `CodeDiffClose` | Before cleanup starts | `tabpage`, `mode` |
+| Event                | When                                | Data                        |
+| -------------------- | ----------------------------------- | --------------------------- |
+| `CodeDiffOpen`       | After diff view is fully ready      | `tabpage`, `mode`           |
+| `CodeDiffClose`      | Before cleanup starts               | `tabpage`, `mode`           |
 | `CodeDiffFileSelect` | When a file is selected in explorer | `tabpage`, `path`, `status` |
 
 `mode` is one of `"explorer"`, `"standalone"`, or `"history"`.
@@ -581,11 +594,13 @@ vim.api.nvim_create_autocmd("User", {
 The plugin handles syntax highlighting differently based on buffer type:
 
 **Working files (editable):**
+
 - Behaves like normal buffers with standard highlighting
 - Inlay hints disabled by default (incompatible with diff highlights)
 - All LSP features available
 
 **Git history files (read-only):**
+
 - Virtual buffers stored in memory, discarded when tab closes
 - TreeSitter highlighting applied automatically (if installed)
 - LSP not attached (most features meaningless for historical files)
@@ -623,6 +638,7 @@ The plugin defines highlight groups matching VSCode's diff colors:
 </details>
 
 **Default behavior:**
+
 - Uses your colorscheme's `DiffAdd` and `DiffDelete` for line-level highlights
 - Character-level highlights are auto-adjusted based on `vim.o.background`:
   - **Dark themes** (`background = "dark"`): Brightness multiplied by `1.4` (40% brighter)
@@ -666,11 +682,13 @@ make clean && make
 ### Testing
 
 Run all tests:
+
 ```bash
 make test              # Run all tests (C + Lua integration)
 ```
 
 Run specific test suites:
+
 ```bash
 make test-c            # C unit tests only
 make test-lua          # Lua integration tests only
@@ -747,6 +765,7 @@ MIT
 ## Contributing
 
 Contributions are welcome! Please ensure:
+
 1. C tests pass (`make test`)
 2. Lua tests pass
 3. Code follows existing style

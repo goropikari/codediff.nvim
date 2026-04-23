@@ -11,6 +11,7 @@ Neo-tree.nvim provides a modern, extensible file sidebar for Neovim (~5,000 star
 ### 1. Already Has What You Need ✅
 
 Neo-tree comes with a built-in `git_status` source that:
+
 - Shows all modified, added, deleted, untracked files
 - Displays git status icons (M, A, D, ??, etc.)
 - Tree structure for organized directory view
@@ -44,30 +45,33 @@ Neo-tree comes with a built-in `git_status` source that:
 ## Comparison with Alternatives
 
 ### nvim-tree.lua
+
 - **Stars**: ~8,000
 - **Status**: Feature-frozen (no new major features)
 - **Verdict**: ❌ Not recommended - less extensible, no new features
 
 ### Custom Implementation
+
 - **Control**: Full control
 - **Effort**: High - reinventing the wheel
 - **Verdict**: ❌ Not recommended - use Neo-tree instead
 
 ### Neo-tree Custom Source vs Building from Scratch
 
-| Feature | Neo-tree Custom Source | From Scratch |
-|---------|----------------------|--------------|
-| Tree rendering | ✅ Built-in | ❌ Need to implement |
-| File icons | ✅ Built-in | ❌ Need to implement |
-| Keyboard navigation | ✅ Built-in | ❌ Need to implement |
-| Floating windows | ✅ Built-in | ❌ Need to implement |
-| Customization | ✅ Full control | ✅ Full control |
-| Effort | 🟡 Medium | 🔴 High |
-| Maintenance | ✅ Neo-tree handles UI | ❌ You handle everything |
+| Feature             | Neo-tree Custom Source | From Scratch             |
+| ------------------- | ---------------------- | ------------------------ |
+| Tree rendering      | ✅ Built-in            | ❌ Need to implement     |
+| File icons          | ✅ Built-in            | ❌ Need to implement     |
+| Keyboard navigation | ✅ Built-in            | ❌ Need to implement     |
+| Floating windows    | ✅ Built-in            | ❌ Need to implement     |
+| Customization       | ✅ Full control        | ✅ Full control          |
+| Effort              | 🟡 Medium              | 🔴 High                  |
+| Maintenance         | ✅ Neo-tree handles UI | ❌ You handle everything |
 
 ## Built-in git_status: Capabilities and Limitations
 
 ### What it CAN do:
+
 ```vim
 :Neotree git_status                    " Working dir vs HEAD
 :Neotree git_status git_base=main      " Working dir vs main branch
@@ -75,12 +79,14 @@ Neo-tree comes with a built-in `git_status` source that:
 ```
 
 ### What it CANNOT do:
+
 - ❌ Compare two arbitrary commits (e.g., `abc123` vs `def456`)
 - ❌ Show diff stats inline
 - ❌ Custom filtering
 - ❌ Integration with your C diff engine
 
 ### Why?
+
 Looking at the code (`lua/neo-tree/git/status.lua`):
 
 ```lua
@@ -422,6 +428,7 @@ end, { desc = "Show git changed files" })
 ```
 
 Users can then:
+
 1. Run `:CodeDiffList` to see changed files
 2. Navigate to desired file in Neo-tree
 3. Press Enter to edit the file
@@ -484,21 +491,25 @@ vscode-diff.nvim/
 ## Recommended Implementation Path
 
 **Phase 1: Start Simple**
+
 1. Document that users should install Neo-tree
 2. Add `:CodeDiffList` command that opens Neo-tree git_status
 3. Document the workflow in your README
 
 **Phase 2: Custom Source**
+
 1. Create a basic custom source to compare two arbitrary commits
 2. Basic tree rendering with git status
 3. Open files directly in vscode-diff on Enter
 
 **Phase 3: Enhanced Components**
+
 1. Show diff stats inline via custom components
 2. Add file size changes and color coding based on change amount
 3. Add example Neo-tree configuration to your docs
 
 **Phase 4: Advanced Integration**
+
 1. Integration with C diff engine for diff stats
 2. Custom filtering/sorting
 3. Keybindings for common workflows
@@ -506,7 +517,7 @@ vscode-diff.nvim/
 
 ## Documentation Example for README
 
-```markdown
+````markdown
 ## Git Changed Files List
 
 To see a list of all git changed files with a beautiful sidebar, we recommend
@@ -521,6 +532,7 @@ built-in `git_status` source.
    ```vim
    :Neotree git_status
    ```
+````
 
 3. Navigate to a file and press Enter to edit it, then run:
    ```vim
@@ -530,6 +542,7 @@ built-in `git_status` source.
 ### Convenience Command
 
 Add this to your config for quick access:
+
 ```lua
 vim.api.nvim_create_user_command("CodeDiffList", function()
   vim.cmd("Neotree float git_status")
@@ -537,8 +550,8 @@ end, {})
 ```
 
 Now you can run `:CodeDiffList` to quickly see all changed files!
-```
 
+```
 ## Conclusion
 
 **Use Neo-tree.nvim with a custom source** — it's the modern, performant, beautiful solution that follows Neovim best practices. The custom source system gives complete control over data retrieval and rendering while Neo-tree handles all UI infrastructure.
@@ -549,3 +562,4 @@ Now you can run `:CodeDiffList` to quickly see all changed files!
 - ✅ Modern architecture (nui.nvim based, component system, event system)
 - ✅ Can integrate with C diff engine, custom filtering/sorting
 - ✅ Extensible with custom components for inline diff stats
+```

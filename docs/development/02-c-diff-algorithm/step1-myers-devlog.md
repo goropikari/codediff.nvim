@@ -2,17 +2,18 @@
 
 ## Timeline & Status
 
-| Date | Phase | Milestone | Status |
-|------|-------|-----------|--------|
-| 2025-10-23 Early | Exploration | LCS-based prototype | ⚠️ Not true Myers |
-| 2025-10-23 Mid | Research | VSCode algorithm analysis | 🔍 Discovery |
-| 2025-10-23 Late | Core | True Myers O(ND) implemented | ✅ Algorithm complete |
-| 2025-10-24 AM | Infrastructure | ISequence abstraction layer | ✅ Full parity |
-| 2025-10-24 PM | Validation | Comprehensive test suite | ✅ 14 tests passing |
+| Date             | Phase          | Milestone                    | Status                |
+| ---------------- | -------------- | ---------------------------- | --------------------- |
+| 2025-10-23 Early | Exploration    | LCS-based prototype          | ⚠️ Not true Myers      |
+| 2025-10-23 Mid   | Research       | VSCode algorithm analysis    | 🔍 Discovery          |
+| 2025-10-23 Late  | Core           | True Myers O(ND) implemented | ✅ Algorithm complete |
+| 2025-10-24 AM    | Infrastructure | ISequence abstraction layer  | ✅ Full parity        |
+| 2025-10-24 PM    | Validation     | Comprehensive test suite     | ✅ 14 tests passing   |
 
 **Final Status:** ✅ **100% VSCODE PARITY - PRODUCTION READY**
 
 **Commits:**
+
 - `515a912` - Enhance myers infrastructure (ISequence layer)
 - `137313a` - Improve myers tests (comprehensive suite)
 
@@ -45,6 +46,7 @@ Implemented Myers O(ND) diff algorithm with complete VSCode parity through five 
 **Critical Finding:** VSCode uses **forward-only** Myers, NOT bidirectional.
 
 **VSCode Analysis:**
+
 ```
 File: src/vs/editor/common/diff/defaultLinesDiffComputer/algorithms/myersDiffAlgorithm.ts
 Algorithm: Forward-only search
@@ -53,6 +55,7 @@ Complexity: O(ND) time, O(N+M) space
 ```
 
 **Key Insights:**
+
 1. No bidirectional middle-snake optimization
 2. Path tracking via SnakePath linked list
 3. Dynamic diagonal bounds
@@ -67,6 +70,7 @@ Complexity: O(ND) time, O(N+M) space
 **Implementation in 3 Stages:**
 
 **Stage 1: Data Structures**
+
 ```c
 IntArray     // V array with negative indexing → FastInt32Array
 PathArray    // SnakePath pointers with negative indexing → FastArrayNegativeIndices
@@ -74,6 +78,7 @@ SnakePath    // Linked list for path reconstruction → SnakePath class
 ```
 
 **Stage 2: Core Algorithm**
+
 ```c
 while (!found) {
     d++;  // Increment edit distance
@@ -152,6 +157,7 @@ Backtrack through SnakePath chain to build SequenceDiff array.
 **Test Suite:** 6 → 14 tests
 
 **Myers Tests (11):**
+
 1. Empty files → 0 diffs
 2. Identical files → 0 diffs
 3. One line change → 1 diff [1,2) → [1,2)
@@ -165,6 +171,7 @@ Backtrack through SnakePath chain to build SequenceDiff array.
 11. Worst case (max edit distance) → 1 large diff
 
 **Infrastructure Tests (3):**
+
 1. Whitespace handling (trim on/off)
 2. Boundary scoring (50 > 30 > 5)
 3. Timeout protection
@@ -175,26 +182,28 @@ Backtrack through SnakePath chain to build SequenceDiff array.
 
 ## VSCode Parity Verification
 
-| Feature | VSCode | Our C | Match |
-|---------|--------|-------|-------|
-| Algorithm | Forward-only Myers | Forward-only Myers | ✅ Perfect |
-| V array | FastInt32Array | IntArray (dual array) | ✅ Perfect |
-| Path tracking | SnakePath | SnakePath struct | ✅ Perfect |
-| Diagonal bounds | Dynamic `min(d, N+d%2)` | Same formula | ✅ Perfect |
-| Snake following | `getXAfterSnake()` | `myers_get_x_after_snake()` | ✅ Perfect |
-| Abstraction | ISequence interface | ISequence vtable | ✅ Perfect |
-| Hash compare | `getElement()` | `getElement()` | ✅ Perfect |
-| Exact compare | `isStronglyEqual()` | `isStronglyEqual()` | ✅ Perfect |
-| Boundary score | `getBoundaryScore()` | `getBoundaryScore()` | ✅ Perfect |
+| Feature         | VSCode                  | Our C                       | Match      |
+| --------------- | ----------------------- | --------------------------- | ---------- |
+| Algorithm       | Forward-only Myers      | Forward-only Myers          | ✅ Perfect |
+| V array         | FastInt32Array          | IntArray (dual array)       | ✅ Perfect |
+| Path tracking   | SnakePath               | SnakePath struct            | ✅ Perfect |
+| Diagonal bounds | Dynamic `min(d, N+d%2)` | Same formula                | ✅ Perfect |
+| Snake following | `getXAfterSnake()`      | `myers_get_x_after_snake()` | ✅ Perfect |
+| Abstraction     | ISequence interface     | ISequence vtable            | ✅ Perfect |
+| Hash compare    | `getElement()`          | `getElement()`              | ✅ Perfect |
+| Exact compare   | `isStronglyEqual()`     | `isStronglyEqual()`         | ✅ Perfect |
+| Boundary score  | `getBoundaryScore()`    | `getBoundaryScore()`        | ✅ Perfect |
 
 ### Acceptable Differences
 
 **Boundary Scoring Heuristic:**
+
 - VSCode: Indentation-based `(1000 - indent_before - indent_after)`
 - Ours: Content-based `(blank=50, structural=30, default=5)`
 - **Why OK:** Both prefer natural breakpoints; optimization only needs relative ordering
 
 **Hash Function:**
+
 - VSCode: JavaScript default
 - Ours: FNV-1a
 - **Why OK:** Both provide fast, collision-resistant hashing
@@ -237,21 +246,25 @@ Timeout (myers.c)
 ### Complexity
 
 **Time:** O(ND) where D = edit distance
+
 - Best case (identical): O(N)
 - Worst case: O(NM)
 
 **Space:** O(N+M)
+
 - V array: O(D)
 - Paths: O(D)
 
 ### Memory Management
 
 **Allocation:**
+
 - Dynamic arrays start at capacity 10, double when full
 - Separate positive/negative storage for negative indices
 - Paths allocated on-demand, shared between diagonals
 
 **Cleanup:**
+
 1. Free path chain (single traversal)
 2. Free IntArray
 3. Free PathArray
@@ -261,7 +274,8 @@ Timeout (myers.c)
 
 **Diagonal Equation:** `k = x - y`
 
-**Bounds Formula:** 
+**Bounds Formula:**
+
 ```
 Lower: -min(d, len_b + d%2)
 Upper:  min(d, len_a + d%2)
@@ -276,14 +290,17 @@ Upper:  min(d, len_a + d%2)
 ## Files Delivered
 
 **Core (total ~850 lines):**
+
 - `c-diff-core/src/myers.c` (378 lines)
 - `c-diff-core/include/myers.h` (41 lines)
 
 **Infrastructure (total ~600 lines):**
+
 - `c-diff-core/src/sequence.c` (435 lines)
 - `c-diff-core/include/sequence.h` (161 lines)
 
 **Tests (total ~510 lines):**
+
 - `c-diff-core/tests/test_myers.c` (~350 lines, 11 tests)
 - `c-diff-core/tests/test_infrastructure.c` (~160 lines, 3 tests)
 

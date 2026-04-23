@@ -1,6 +1,6 @@
 # Development Notes
 
-**Created**: 2024-10-23  
+**Created**: 2024-10-23\
 **Status**: Active Development
 
 ## Quick Reference
@@ -10,13 +10,15 @@
 **MVP**: ✅ **Complete and Ready to Ship**
 
 **Core Features**:
+
 - ✅ Line-level diff (LCS algorithm)
-- ✅ Character-level diff (Myers algorithm)  
+- ✅ Character-level diff (Myers algorithm)
 - ✅ Filler line generation
 - ✅ Two-level highlighting
 - ✅ Side-by-side layout
 
 **Parity Assessment**:
+
 - ✅ Rendering mechanism: Full parity with VSCode
 - ⚠️ Diff algorithm: LCS (vs VSCode's Myers) - functionally equivalent
 - ✅ Visual presentation: Matches VSCode exactly
@@ -34,6 +36,7 @@ nvim --headless -c "luafile tests/test_filler.lua" -- -v
 ```
 
 ### Key Files
+
 - **C Core**: `../c-diff-core/diff_core.c`
 - **Lua Renderer**: `../lua/vscode-diff/init.lua`
 - **Implementation Spec**: `../VSCODE_DIFF_MVP_IMPLEMENTATION_PLAN.md`
@@ -50,6 +53,7 @@ Input Files → C compute_diff() → RenderPlan → Lua Renderer → Neovim Buff
 ### Render Plan Structure
 
 The **RenderPlan** is the core data structure containing:
+
 - `left` and `right` SideRenderPlans
 - Each side has `line_metadata[]` with:
   - `line_num`: Original line number (1-indexed, -1 for filler)
@@ -69,6 +73,7 @@ diff.set_verbose(true)
 ```
 
 Output format:
+
 - **[LUA]** prefix (magenta): Lua layer operations
 - **[C-CORE]** prefix (cyan): C core render plan
 - Color-coded line types (green=insert, red=delete)
@@ -78,14 +83,15 @@ Output format:
 
 ### 2024-10-22: Filler Line Fix
 
-**Problem**: Filler lines weren't working for basic insertion case  
-**Root Cause**: Naive line-by-line comparison incorrectly classified changes  
-**Solution**: Implemented LCS-based diff algorithm  
+**Problem**: Filler lines weren't working for basic insertion case\
+**Root Cause**: Naive line-by-line comparison incorrectly classified changes\
+**Solution**: Implemented LCS-based diff algorithm\
 **Result**: Filler lines now work correctly, matching VSCode behavior
 
 ### 2024-10-23: Verbose Output Redesign
 
 **Changes**:
+
 - Removed `g_verbose` from C core
 - C verbose output only triggered by explicit Lua call
 - Added structured output format with box drawing
@@ -124,6 +130,7 @@ GitHub: https://github.com/microsoft/vscode
 ## Implementation Checklist
 
 ### Core Functionality ✅
+
 - [x] Compute line-level diff (LCS)
 - [x] Compute character-level diff (Myers)
 - [x] Generate filler lines for alignment
@@ -133,12 +140,14 @@ GitHub: https://github.com/microsoft/vscode
 - [x] Handle edge cases (empty files, identical files)
 
 ### Testing ✅
+
 - [x] Unit tests (C core)
 - [x] E2E tests (full pipeline)
 - [x] Filler line tests
 - [x] Verbose mode testing
 
 ### Documentation ✅
+
 - [x] Implementation plan (MVP spec)
 - [x] Render plan specification
 - [x] Development notes (this file)
@@ -173,6 +182,7 @@ local plan = diff.compute_diff(lines_a, lines_b)
 ### Inspect Render Plan
 
 The render plan shows:
+
 - Each line's position in final buffer
 - Original line number
 - Highlight type
@@ -181,13 +191,13 @@ The render plan shows:
 
 ### Common Issues
 
-**Issue**: "Filler lines not appearing"  
+**Issue**: "Filler lines not appearing"\
 **Check**: Ensure line types are correctly set (INSERT on opposite side)
 
-**Issue**: "Character highlights wrong"  
+**Issue**: "Character highlights wrong"\
 **Check**: Verify start_col/end_col are 0-indexed (inclusive/exclusive)
 
-**Issue**: "Colors not showing"  
+**Issue**: "Colors not showing"\
 **Check**: Highlight groups defined in your color scheme
 
 ## Performance Notes
@@ -209,6 +219,7 @@ The render plan shows:
 ### Update Checklist
 
 When modifying the diff algorithm:
+
 1. Update tests to cover new cases
 2. Run verbose mode to verify render plan
 3. Check parity with VSCode on same input
@@ -222,5 +233,5 @@ When modifying the diff algorithm:
 
 ---
 
-**Last Updated**: 2024-10-23  
+**Last Updated**: 2024-10-23\
 **Maintainer**: vscode-diff.nvim project

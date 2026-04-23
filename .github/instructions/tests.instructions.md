@@ -1,5 +1,7 @@
 applyTo:
-  - tests/**
+
+- tests/**
+
 ---
 
 # Test Directory Guidelines

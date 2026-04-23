@@ -8,16 +8,19 @@ CMake already configured include paths via `target_include_directories`, making 
 ## Changes Made
 
 **Before:**
+
 ```c
 #include "../include/myers.h"
 ```
 
 **After:**
+
 ```c
 #include "myers.h"
 ```
 
 **Files Modified:** 21 total
+
 - 11 source files in `libvscode-diff/src/`
 - 10 test files in `libvscode-diff/tests/`
 

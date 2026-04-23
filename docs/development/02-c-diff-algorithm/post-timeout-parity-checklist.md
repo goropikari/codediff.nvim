@@ -3,6 +3,7 @@
 > Goal: once the char-level timeout bubble is wired, finish cloning VS Code’s `DefaultLinesDiffComputer.computeDiff` in `diff_core.c` so the C pipeline delivers end‑to‑end parity. Each section below mirrors a block in the TypeScript source and can be implemented incrementally.
 
 ## 1. Top-Level Diff Coordinator
+
 - **Suggested function**: `LinesDiffResult compute_lines_diff(...)`
 - **Responsibilities**:
   - Accept raw line buffers and options (`timeout`, `ignoreTrimWhitespace`, `extendToSubwords`, `computeMoves`, etc.).
@@ -11,6 +12,7 @@
 - **Tip**: centralize resource ownership and timeout aggregation so callers have a single entry point.
 
 ## 2. Whitespace-Only Segment Scanner
+
 - **Suggested helper**: `scan_whitespace_only_blocks(...)`
 - **Inputs**: original/modified line arrays, `SequenceDiffArray`, options (`consider_whitespace_changes`), timeout handle.
 - **Logic**:
@@ -20,6 +22,7 @@
 - **Placement**: run before and after each refined diff, replicating VS Code’s `scanForWhitespaceChanges`.
 
 ## 3. Range Mapping Consolidation & Detailed Line Mappings
+
 - **Helpers**:
   - `RangeMappingArray consolidate_alignments(...)`
   - `DetailedLineRangeMappingArray build_line_mappings(...)`
@@ -28,6 +31,7 @@
   - Attach metadata (`inner_changes`, line spans) and validate line/column bounds exactly like the TypeScript code.
 
 ## 4. Move Detection Pipeline
+
 - **Scope**: port `computeMovedLines` and its supporting utilities.
 - **Flow**:
   - Reuse perfect hashes plus `SequenceDiff` utilities to detect moved regions.
@@ -35,6 +39,7 @@
   - Integrate the resulting `MovedTextArray` into the overall result.
 
 ## 5. Render Plan Builder
+
 - **Objective**: replace the current stub inside `diff_core.c`.
 - **Output**: `RenderPlan` containing `LineMetadata` and `CharHighlight` arrays for both sides, with filler lines, move decorations, and highlight merging.
 - **Key points**:
@@ -43,6 +48,7 @@
   - Provide a corresponding `free_render_plan` to release all nested allocations.
 
 ## 6. Wiring & Memory Management
+
 - **Timeout**: propagate every stage’s `hit_timeout` up to the coordinator.
 - **Ownership**: add explicit `free_*` helpers for new structs (e.g., `free_detailed_line_range_mapping_array`, `free_lines_diff_result`).
 - **Verification**: expand unit tests to cover whitespace-only edits, move detection, and render output consistency.

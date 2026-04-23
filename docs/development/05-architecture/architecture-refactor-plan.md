@@ -1,7 +1,7 @@
 # vscode-diff.nvim - Architecture Refactoring Plan
 
-> **Last Updated:** 2025-12-21  
-> **Status:** Planning Phase  
+> **Last Updated:** 2025-12-21\
+> **Status:** Planning Phase\
 > **Decision:** Rename `render/` → `ui/` for better semantic clarity and ecosystem alignment
 
 ## Executive Summary
@@ -9,6 +9,7 @@
 This document proposes a comprehensive refactoring of the vscode-diff.nvim plugin to improve maintainability, modularity, and code organization. The refactoring focuses on splitting large monolithic files (>1000 lines) into smaller, focused modules following Neovim plugin best practices.
 
 **Key Goals:**
+
 - Split 4 large files (1000+ lines each) into logical submodules
 - Rename `render/` to `ui/` for better semantic clarity
 - Keep module size between 200-500 lines (max 800)
@@ -66,18 +67,22 @@ This document proposes a comprehensive refactoring of the vscode-diff.nvim plugi
 ### Why `ui/` is the better choice:
 
 #### 1. Industry Standard 🏆
+
 Popular Neovim plugins using `ui/`:
+
 - **neo-tree.nvim**: `lua/neo-tree/ui/`
 - **mason.nvim**: `lua/mason/ui/`
-- **diffview.nvim**: `lua/diffview/ui/`  
+- **diffview.nvim**: `lua/diffview/ui/`
 - **nvim-lspconfig**: `lua/lspconfig/ui/`
 - **Common pattern** across the Neovim plugin ecosystem
 
 #### 2. Semantic Clarity 💡
+
 - **`ui`** = User Interface (comprehensive, industry-standard term)
 - **`render`** = Just the drawing/display aspect (too narrow, graphics-specific)
 
 Our code does **much more than rendering**:
+
 - ✅ Window and buffer management
 - ✅ User interactions (keymaps, actions, navigation)
 - ✅ Event handling (autocmds, callbacks)
@@ -87,6 +92,7 @@ Our code does **much more than rendering**:
 #### 3. Broader Scope 📦
 
 **`ui/` encompasses:**
+
 - Visual rendering and display
 - User input handling (keyboard, mouse)
 - Interactive components (trees, lists, menus)
@@ -94,11 +100,13 @@ Our code does **much more than rendering**:
 - Event-driven UI updates
 
 **`render/` suggests only:**
+
 - Drawing/painting operations
 - Visual output generation
 - Graphics rendering pipeline
 
 #### 4. Better Communication 💬
+
 - "UI module" is immediately understood by all developers
 - "Render module" might confuse (rendering engine? rendering pipeline?)
 - Aligns with common software engineering and UX terminology
@@ -107,6 +115,7 @@ Our code does **much more than rendering**:
 ### Migration Impact
 
 The refactoring will rename `lua/vscode-diff/render/` to `lua/vscode-diff/ui/`, requiring:
+
 - Update all `require('vscode-diff.render.*')` → `require('vscode-diff.ui.*')`
 - Update documentation references
 - Update test files
@@ -177,9 +186,11 @@ lua/vscode-diff/
 ## Progressive Migration Strategy
 
 ### Phase 1: Simple Moves + Rename (LOW RISK) ✅
+
 **Goal:** Organize core utilities and rename render → ui
 
 **Tasks:**
+
 1. Rename `lua/vscode-diff/render/` to `lua/vscode-diff/ui/`
 2. Create `lua/vscode-diff/core/` folder
 3. Move 4 files: `git.lua`, `diff.lua`, `installer.lua`, `virtual_file.lua` to `core/`
@@ -190,6 +201,7 @@ lua/vscode-diff/
    - etc.
 
 **Testing:**
+
 - Run all tests: `tests/run_tests.sh`
 - Smoke test: Open diff view, explorer, test basic features
 
@@ -198,11 +210,13 @@ lua/vscode-diff/
 ---
 
 ### Phase 2: Split lifecycle.lua (MEDIUM RISK) ⚠️
+
 **Goal:** Break down session management into logical modules
 
 **Files created:** `ui/lifecycle/init.lua`, `session.lua`, `state.lua`, `cleanup.lua`, `accessors.lua`
 
 **Why lifecycle first?**
+
 - Many other modules depend on it
 - Clearly separable concerns
 - No UI complexity
@@ -212,11 +226,13 @@ lua/vscode-diff/
 ---
 
 ### Phase 3: Split explorer.lua (MEDIUM RISK) ⚠️
+
 **Goal:** Separate tree building, node creation, rendering, and actions
 
 **Files created:** `ui/explorer/init.lua`, `tree.lua`, `nodes.lua`, `render.lua`, `actions.lua`, `refresh.lua`
 
 **Why explorer second?**
+
 - Relatively isolated
 - Already has subfolder structure
 - Clear separation between data and UI
@@ -226,6 +242,7 @@ lua/vscode-diff/
 ---
 
 ### Phase 4: Split conflict_actions.lua (MEDIUM RISK) ⚠️
+
 **Goal:** Separate actions, navigation, tracking, signs, and keymaps
 
 **Files created:** `ui/conflict/init.lua`, `actions.lua`, `navigation.lua`, `tracking.lua`, `signs.lua`, `keymaps.lua`
@@ -235,11 +252,13 @@ lua/vscode-diff/
 ---
 
 ### Phase 5: Split view.lua (HIGH RISK - Most complex) ��
+
 **Goal:** Separate orchestration, buffer prep, rendering, conflict setup, and keymaps
 
 **Files created:** `ui/view/init.lua`, `buffer.lua`, `render.lua`, `conflict.lua`, `keymaps.lua`, `utils.lua`
 
 **Why view last?**
+
 - Most complex module (1273 lines)
 - Touches everything
 - Highest risk of breaking changes
@@ -272,18 +291,18 @@ lua/vscode-diff/
 
 **Total estimated time:** 20-26 hours over 1-2 weeks
 
-| Phase | Tasks | Time | Risk |
-|-------|-------|------|------|
-| Phase 1 | Rename + Move core utilities | 2-3h | LOW |
-| Phase 2 | Split lifecycle.lua | 3-4h | MEDIUM |
-| Phase 3 | Split explorer.lua | 4-5h | MEDIUM |
-| Phase 4 | Split conflict_actions.lua | 4-5h | MEDIUM |
-| Phase 5 | Split view.lua | 6-8h | HIGH |
+| Phase   | Tasks                        | Time | Risk   |
+| ------- | ---------------------------- | ---- | ------ |
+| Phase 1 | Rename + Move core utilities | 2-3h | LOW    |
+| Phase 2 | Split lifecycle.lua          | 3-4h | MEDIUM |
+| Phase 3 | Split explorer.lua           | 4-5h | MEDIUM |
+| Phase 4 | Split conflict_actions.lua   | 4-5h | MEDIUM |
+| Phase 5 | Split view.lua               | 6-8h | HIGH   |
 
 **Recommendation:** Execute one phase per session, test thoroughly before proceeding.
 
 ---
 
-**Document version:** 1.1  
-**Created:** 2025-12-21  
+**Document version:** 1.1\
+**Created:** 2025-12-21\
 **Last Updated:** 2025-12-21

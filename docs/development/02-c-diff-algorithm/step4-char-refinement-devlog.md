@@ -16,6 +16,7 @@ This document consolidates the development history for Step 4 (character-level r
 **Purpose:** For each line-level diff region, apply Myers algorithm at character level to produce precise CharRange mappings for inline highlighting.
 
 **Algorithm:**
+
 1. For each line-level diff from Steps 1-3
 2. Concatenate all lines in the diff range with '\n'
 3. Convert strings to character arrays
@@ -23,23 +24,27 @@ This document consolidates the development history for Step 4 (character-level r
 5. Convert character indices to (line, column) positions
 
 **VSCode Reference:** `src/vs/editor/common/diff/defaultLinesDiffComputer/defaultLinesDiffComputer.ts`
+
 - `computeMovedLines()` contains refinement logic
 - Reuses Myers algorithm for character-level diffing
 
 ### Files Delivered
 
 **Implementation:**
+
 - `c-diff-core/include/refine.h` (~45 lines)
 - `c-diff-core/include/utils.h` (~10 lines) - Memory management helpers
 - `c-diff-core/src/refine.c` (~210 lines)
 
 **Tests:**
+
 - `c-diff-core/tests/test_refine.c` (10 unit tests)
 - Updated `c-diff-core/tests/test_integration.c` (added 3 Step 4 cases)
 
 ### Test Results
 
 **Unit Tests: 10 tests, ALL PASSING ✓**
+
 1. ✅ Null input handling
 2. ✅ Empty diff array
 3. ✅ Single word change
@@ -52,6 +57,7 @@ This document consolidates the development history for Step 4 (character-level r
 10. ✅ After optimization (integration)
 
 **Integration Tests: Added 3 new cases**
+
 1. ✅ Single word change - verifies character precision
 2. ✅ Multiple words changed - verifies multiple char mappings
 3. ✅ Character insertion - verifies granular detection
@@ -96,6 +102,7 @@ mapping.original.end_col = char_index_end + 1;
 #### 1. Reuse Myers Algorithm
 
 Instead of implementing a separate character diff, convert strings to character arrays and reuse existing Myers implementation:
+
 - Efficient code reuse
 - Consistent behavior
 - Less maintenance
@@ -107,6 +114,7 @@ Current implementation uses simplified line:column mapping. For initial version,
 #### 3. Memory Management
 
 Character arrays require careful cleanup:
+
 - Each character is a separate allocated string
 - Free individual characters, then array
 - Use `build_char_array()` and `free_char_array()` helpers
@@ -141,6 +149,7 @@ RangeMappingArray* char_mappings = refine_diffs_to_char_level(
 ### Test Case Examples
 
 #### Single Word Change
+
 ```
 Input:  "The quick brown fox"
 Output: "The quick red fox"
@@ -148,6 +157,7 @@ Result: 2 character mappings (detected "brown" vs "red")
 ```
 
 #### Multiple Changes
+
 ```
 Input:  "Hello world from here"
 Output: "Hello earth from there"
@@ -155,6 +165,7 @@ Result: 3 character mappings (word-level granularity)
 ```
 
 #### Character Insertion
+
 ```
 Input:  "function test() {}"
 Output: "function testCase() {}"
@@ -164,6 +175,7 @@ Result: 1 character mapping ("test" -> "testCase")
 ### Build System
 
 Updated Makefile:
+
 ```makefile
 REFINE_SRC = $(SRC_DIR)/refine.c
 TEST_REFINE = $(BUILD_DIR)/test_refine
@@ -196,6 +208,7 @@ Running tests first revealed that character mapping counts are more granular tha
 #### 3. Integration Test Extension
 
 The data-driven test framework made adding Step 4 trivial:
+
 - Added one field to `TestCase`
 - Added one verification call in pipeline
 - All existing tests automatically got Step 4
@@ -279,16 +292,17 @@ Output: RangeMappingArray (character-level highlights)
 
 Extended `CharSequence` (in `sequence.c`/`sequence.h`) with VSCode's `LinesSliceCharSequence` methods:
 
-| Method | Purpose | VSCode Equivalent |
-|--------|---------|-------------------|
-| `char_sequence_find_word_containing()` | Find word (alphanumeric) at offset | `findWordContaining()` |
-| `char_sequence_find_subword_containing()` | Find CamelCase subword | `findSubWordContaining()` |
-| `char_sequence_count_lines_in()` | Count lines in char range | `countLinesIn()` |
-| `char_sequence_get_text()` | Extract text substring | `getText()` |
-| `char_sequence_extend_to_full_lines()` | Extend to line boundaries | `extendToFullLines()` |
-| `char_sequence_translate_offset()` | Convert char offset to (line, col) | `translateOffset()` |
+| Method                                    | Purpose                            | VSCode Equivalent         |
+| ----------------------------------------- | ---------------------------------- | ------------------------- |
+| `char_sequence_find_word_containing()`    | Find word (alphanumeric) at offset | `findWordContaining()`    |
+| `char_sequence_find_subword_containing()` | Find CamelCase subword             | `findSubWordContaining()` |
+| `char_sequence_count_lines_in()`          | Count lines in char range          | `countLinesIn()`          |
+| `char_sequence_get_text()`                | Extract text substring             | `getText()`               |
+| `char_sequence_extend_to_full_lines()`    | Extend to line boundaries          | `extendToFullLines()`     |
+| `char_sequence_translate_offset()`        | Convert char offset to (line, col) | `translateOffset()`       |
 
 **Implementation Notes:**
+
 - Word characters: `a-z`, `A-Z`, `0-9`
 - Subword boundary: Uppercase letter in CamelCase
 - Line tracking via `line_start_offsets` array
@@ -315,6 +329,7 @@ Extended `CharSequence` (in `sequence.c`/`sequence.h`) with VSCode's `LinesSlice
    - Maintains sorted order
 
 **Example:**
+
 ```
 Original: "Hello wor[ld]" → "Hello the[re]"
 After extension: "Hello [world]" → "Hello [there]"
@@ -325,6 +340,7 @@ After extension: "Hello [world]" → "Hello [there]"
 Sophisticated heuristic with two phases:
 
 **Phase 1: Join diffs with short gaps**
+
 - Unchanged region ≤20 chars (trimmed)
 - ≤1 newline
 - ≤5 total lines in gap
@@ -338,6 +354,7 @@ if (before_score + after_score > threshold) → JOIN
 ```
 
 **Phase 2: Remove short prefixes/suffixes** (TODO in current implementation)
+
 - VSCode's `forEachWithNeighbors` logic
 - Trims short leading/trailing unchanged text from full-line diffs
 
@@ -355,18 +372,18 @@ For each test:
 4. Call refine_diff_char_level() and validate
 ```
 
-| Test | Description | Key Validation |
-|------|-------------|----------------|
-| `test_single_word_change` | "Hello world" → "Hello there" | Word boundary extension |
-| `test_multiple_word_changes` | "quick brown fox" → "fast brown dog" | Multiple mappings |
-| `test_multiline_char_diff` | Multi-line function with one word change | Line boundary tracking |
-| `test_whitespace_handling` | Whitespace ignored when option set | consider_whitespace_changes |
-| `test_camelcase_subword` | "getUserName" → "getUserInfo" | Subword extension |
-| `test_completely_different` | "apple" → "orange" | Full line replacement |
-| `test_empty_vs_content` | "" → "hello" | Insertion handling |
-| `test_punctuation_changes` | "hello, world!" → "hello; world?" | Non-word character handling |
-| `test_short_match_removal` | "abXdef" → "12X345" | Short match joining |
-| `test_real_code_function_rename` | Function with "old" → "new" | Real-world scenario |
+| Test                             | Description                              | Key Validation              |
+| -------------------------------- | ---------------------------------------- | --------------------------- |
+| `test_single_word_change`        | "Hello world" → "Hello there"            | Word boundary extension     |
+| `test_multiple_word_changes`     | "quick brown fox" → "fast brown dog"     | Multiple mappings           |
+| `test_multiline_char_diff`       | Multi-line function with one word change | Line boundary tracking      |
+| `test_whitespace_handling`       | Whitespace ignored when option set       | consider_whitespace_changes |
+| `test_camelcase_subword`         | "getUserName" → "getUserInfo"            | Subword extension           |
+| `test_completely_different`      | "apple" → "orange"                       | Full line replacement       |
+| `test_empty_vs_content`          | "" → "hello"                             | Insertion handling          |
+| `test_punctuation_changes`       | "hello, world!" → "hello; world?"        | Non-word character handling |
+| `test_short_match_removal`       | "abXdef" → "12X345"                      | Short match joining         |
+| `test_real_code_function_rename` | Function with "old" → "new"              | Real-world scenario         |
 
 **Test Results:** ✅ **10/10 PASSED**
 
@@ -374,30 +391,30 @@ For each test:
 
 #### Infrastructure Parity
 
-| Component | VSCode | Our Implementation | Status |
-|-----------|--------|-------------------|---------|
-| Main function | `refineDiff()` | `refine_diff_char_level()` | ✅ Full parity |
-| Char sequence | `LinesSliceCharSequence` | `CharSequence` + extensions | ✅ Full parity |
-| Word finding | `findWordContaining()` | `char_sequence_find_word_containing()` | ✅ Implemented |
-| Subword finding | `findSubWordContaining()` | `char_sequence_find_subword_containing()` | ✅ Implemented |
-| Optimization reuse | Uses same `optimizeSequenceDiffs()` | ✅ Reuses `optimize.c` | ✅ Full parity |
-| Word extension | `extendDiffsToEntireWordIfAppropriate()` | Implemented in `char_level.c` | ✅ Full parity |
-| Short text removal | `removeVeryShortMatchingTextBetweenLongDiffs()` | Implemented (Phase 1 complete) | ⚠️ Phase 2 TODO |
+| Component          | VSCode                                          | Our Implementation                        | Status         |
+| ------------------ | ----------------------------------------------- | ----------------------------------------- | -------------- |
+| Main function      | `refineDiff()`                                  | `refine_diff_char_level()`                | ✅ Full parity |
+| Char sequence      | `LinesSliceCharSequence`                        | `CharSequence` + extensions               | ✅ Full parity |
+| Word finding       | `findWordContaining()`                          | `char_sequence_find_word_containing()`    | ✅ Implemented |
+| Subword finding    | `findSubWordContaining()`                       | `char_sequence_find_subword_containing()` | ✅ Implemented |
+| Optimization reuse | Uses same `optimizeSequenceDiffs()`             | ✅ Reuses `optimize.c`                    | ✅ Full parity |
+| Word extension     | `extendDiffsToEntireWordIfAppropriate()`        | Implemented in `char_level.c`             | ✅ Full parity |
+| Short text removal | `removeVeryShortMatchingTextBetweenLongDiffs()` | Implemented (Phase 1 complete)            | ⚠️ Phase 2 TODO |
 
 #### Algorithm Parity
 
 **Step-by-step comparison:**
 
-| Step | VSCode | Our Implementation | Match |
-|------|--------|-------------------|-------|
-| Create char sequences | `LinesSliceCharSequence` constructor | `char_sequence_create()` | ✅ |
-| Myers on chars | `myersDiffingAlgorithm.compute()` or `dynamicProgrammingDiffing.compute()` | `myers_diff_algorithm()` | ⚠️ No DP yet |
-| Optimize | `optimizeSequenceDiffs(slice1, slice2, diffs)` | Same call | ✅ |
-| Word extension | `extendDiffsToEntireWordIfAppropriate(..., findWordContaining)` | Same logic | ✅ |
-| Subword extension | `extendDiffsToEntireWordIfAppropriate(..., findSubWordContaining, true)` | Same logic | ✅ |
-| Remove short matches | `removeShortMatches(slice1, slice2, diffs)` | Same call | ✅ |
-| Remove short text | `removeVeryShortMatchingTextBetweenLongDiffs(...)` | Phase 1 implemented | ⚠️ |
-| Translate to ranges | `slice1.translateRange(d.seq1Range)` | `translate_diff_to_range()` | ✅ |
+| Step                  | VSCode                                                                     | Our Implementation          | Match       |
+| --------------------- | -------------------------------------------------------------------------- | --------------------------- | ----------- |
+| Create char sequences | `LinesSliceCharSequence` constructor                                       | `char_sequence_create()`    | ✅          |
+| Myers on chars        | `myersDiffingAlgorithm.compute()` or `dynamicProgrammingDiffing.compute()` | `myers_diff_algorithm()`    | ⚠️ No DP yet |
+| Optimize              | `optimizeSequenceDiffs(slice1, slice2, diffs)`                             | Same call                   | ✅          |
+| Word extension        | `extendDiffsToEntireWordIfAppropriate(..., findWordContaining)`            | Same logic                  | ✅          |
+| Subword extension     | `extendDiffsToEntireWordIfAppropriate(..., findSubWordContaining, true)`   | Same logic                  | ✅          |
+| Remove short matches  | `removeShortMatches(slice1, slice2, diffs)`                                | Same call                   | ✅          |
+| Remove short text     | `removeVeryShortMatchingTextBetweenLongDiffs(...)`                         | Phase 1 implemented         | ⚠️           |
+| Translate to ranges   | `slice1.translateRange(d.seq1Range)`                                       | `translate_diff_to_range()` | ✅          |
 
 ### Correct Understanding Summary
 
@@ -439,6 +456,7 @@ c-diff-core/
 ```
 
 **Line Counts:**
+
 - `char_level.c`: ~600 lines (main implementation)
 - `char_level.h`: ~90 lines (API + docs)
 - `sequence.c` additions: ~150 lines (CharSequence methods)
@@ -447,23 +465,27 @@ c-diff-core/
 ### Known Limitations & Future Work
 
 #### 1. Dynamic Programming Fallback
+
 **VSCode:** Uses `DynamicProgrammingDiffing` for sequences < 500 chars
 **Ours:** Always uses Myers algorithm
 **Impact:** Minimal - Myers is fast enough for char-level diffs
 **TODO:** Consider adding DP for consistency
 
 #### 2. Phase 2 of removeVeryShortMatchingTextBetweenLongDiffs
+
 **Missing:** Short prefix/suffix trimming logic
 **Impact:** Minor - Phase 1 handles most cases
 **TODO:** Implement `forEachWithNeighbors` pattern from VSCode
 
 #### 3. Whitespace Scanning Between Diffs
+
 **VSCode:** Scans for whitespace-only changes between line diffs
 **Ours:** Skipped in `refine_all_diffs_char_level()`
 **Impact:** May miss some whitespace-only highlighting
 **TODO:** Add `scanForWhitespaceChanges()` loop
 
 #### 4. Timeout Handling
+
 **VSCode:** Propagates `hitTimeout` from Myers
 **Ours:** Captures but doesn't propagate
 **Impact:** None for normal diffs
@@ -538,16 +560,19 @@ Step 7: Create Render Plan
 ## Next Steps
 
 ### Immediate (Step 5)
+
 1. Implement `lineRangeMappingFromRangeMappings()`
 2. Build `DetailedLineRangeMapping` from `RangeMapping[]`
 3. Group character changes by line range
 
 ### Future (Steps 6-7)
+
 1. Move detection (`computeMovedLines()`)
 2. Render plan creation
 3. Full integration test of pipeline
 
 ### Refinements
+
 1. Add Dynamic Programming for small char sequences
 2. Complete Phase 2 of text removal
 3. Add whitespace change scanning

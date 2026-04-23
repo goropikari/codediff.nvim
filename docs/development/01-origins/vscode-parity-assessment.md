@@ -1,6 +1,6 @@
 # VSCode Diff Editor Parity Assessment
 
-**Created**: 2024-10-22 18:44:00 UTC  
+**Created**: 2024-10-22 18:44:00 UTC\
 **Last Updated**: 2024-10-22 18:44:00 UTC
 
 ## Executive Summary
@@ -26,6 +26,7 @@ This document comprehensively assesses the parity between our Neovim implementat
 **Location**: `src/vs/editor/common/diff/defaultLinesDiffComputer/`
 
 **Key Components**:
+
 - **Primary Algorithm**: Myers Diff Algorithm (`myersDiffAlgorithm.ts`)
 - **Line-level Diff**: Computes which lines changed/added/deleted
 - **Character-level Diff**: Within changed lines, computes character-level changes
@@ -33,6 +34,7 @@ This document comprehensively assesses the parity between our Neovim implementat
 - **Optimization**: Uses hash-based comparisons for performance
 
 **Confirmed from VSCode Source**:
+
 ```typescript
 // src/vs/editor/common/diff/defaultLinesDiffComputer/algorithms/myersDiffAlgorithm.ts
 export class MyersDiffAlgorithm {
@@ -48,27 +50,29 @@ export class MyersDiffAlgorithm {
 **Location**: `c-diff-core/diff_core.c`
 
 **Algorithm**: **LCS-based (Longest Common Subsequence)**
+
 - Dynamic programming approach
 - Computes optimal line alignment
 - Produces INSERT, DELETE, MODIFY operations
 - **Recently Fixed**: Now properly handles insertions vs modifications
 
-**Current Status**: 
+**Current Status**:
+
 - ✅ **Line-level diff**: Working correctly with LCS
 - ✅ **Filler lines**: Working (as of latest fix)
 - ✅ **Character-level diff**: Implemented with Myers algorithm for intra-line changes
 - ❌ **Move detection**: NOT implemented
-- ⚠️  **Algorithm Choice**: **Different from VSCode** (LCS vs Myers)
+- ⚠️ **Algorithm Choice**: **Different from VSCode** (LCS vs Myers)
 
 ### Gap Analysis
 
-| Feature | VSCode | Our Impl | Status |
-|---------|--------|----------|--------|
-| Line diff algorithm | Myers | LCS | **DIFFERENT** |
-| Character diff | Myers | Myers | ✅ PARITY |
-| Move detection | ✅ Yes | ❌ No | **GAP** |
-| Filler line generation | ✅ Yes | ✅ Yes | ✅ PARITY |
-| Minimal edit distance | ✅ Yes | ✅ Yes | ✅ PARITY |
+| Feature                | VSCode | Our Impl | Status        |
+| ---------------------- | ------ | -------- | ------------- |
+| Line diff algorithm    | Myers  | LCS      | **DIFFERENT** |
+| Character diff         | Myers  | Myers    | ✅ PARITY     |
+| Move detection         | ✅ Yes | ❌ No    | **GAP**       |
+| Filler line generation | ✅ Yes | ✅ Yes   | ✅ PARITY     |
+| Minimal edit distance  | ✅ Yes | ✅ Yes   | ✅ PARITY     |
 
 **Verdict**: ⚠️ **Partial Parity** - Our LCS algorithm produces correct results but uses a different approach than VSCode's Myers algorithm. Results should be equivalent for most cases, but edge cases may differ.
 
@@ -81,6 +85,7 @@ export class MyersDiffAlgorithm {
 **Location**: `src/vs/editor/browser/widget/diffEditor/`
 
 **Architecture**:
+
 1. **DiffEditorWidget** - Main orchestrator
 2. **DiffEditorViewModel** - Manages diff state and model
 3. **DiffEditorViewZones** - Handles filler lines (view zones)
@@ -88,6 +93,7 @@ export class MyersDiffAlgorithm {
 5. **DiffEditorEditors** - Manages the two side-by-side editors
 
 **Rendering Flow**:
+
 ```
 Diff Computation (Myers) 
   → DiffEditorViewModel (processes changes)
@@ -97,6 +103,7 @@ Diff Computation (Myers)
 ```
 
 **Key Features**:
+
 - Uses Monaco Editor's "view zones" for filler lines
 - Decorations applied via Monaco's decoration API
 - Synchronized scrolling between editors
@@ -107,6 +114,7 @@ Diff Computation (Myers)
 **Location**: `lua/vscode-diff/init.lua`
 
 **Architecture**:
+
 1. **C Core** (`compute_diff_c`) - Produces render plan
 2. **Lua Renderer** - Processes render plan
 3. **Neovim Buffers** - Two buffers for left/right
@@ -114,6 +122,7 @@ Diff Computation (Myers)
 5. **Highlights** - Uses `nvim_buf_add_highlight` for colors
 
 **Rendering Flow**:
+
 ```
 Diff Computation (LCS in C)
   → Render Plan (C struct)
@@ -124,6 +133,7 @@ Diff Computation (LCS in C)
 ```
 
 **Key Features**:
+
 - Uses Neovim's virtual lines (extmarks) for filler
 - Two-level highlighting (line-level + char-level)
 - Manual buffer synchronization
@@ -131,14 +141,14 @@ Diff Computation (LCS in C)
 
 ### Gap Analysis
 
-| Component | VSCode | Our Impl | Status |
-|-----------|--------|----------|--------|
-| Filler line mechanism | View zones | Virtual lines (extmarks) | ✅ PARITY (different API, same result) |
-| Line-level highlights | Decorations | `nvim_buf_add_highlight` | ✅ PARITY |
-| Char-level highlights | Decorations | `nvim_buf_add_highlight` | ✅ PARITY |
-| Side-by-side layout | Monaco editors | Neovim buffers | ✅ PARITY |
-| Synchronized scrolling | Built-in | Manual | ⚠️ **GAP** (not yet implemented) |
-| Line number alignment | Automatic | Manual | ✅ PARITY (works with fillers) |
+| Component              | VSCode         | Our Impl                 | Status                                 |
+| ---------------------- | -------------- | ------------------------ | -------------------------------------- |
+| Filler line mechanism  | View zones     | Virtual lines (extmarks) | ✅ PARITY (different API, same result) |
+| Line-level highlights  | Decorations    | `nvim_buf_add_highlight` | ✅ PARITY                              |
+| Char-level highlights  | Decorations    | `nvim_buf_add_highlight` | ✅ PARITY                              |
+| Side-by-side layout    | Monaco editors | Neovim buffers           | ✅ PARITY                              |
+| Synchronized scrolling | Built-in       | Manual                   | ⚠️ **GAP** (not yet implemented)        |
+| Line number alignment  | Automatic      | Manual                   | ✅ PARITY (works with fillers)         |
 
 **Verdict**: ✅ **STRONG PARITY** - Our rendering mechanism achieves the same visual result using Neovim's native APIs. The underlying implementation differs, but the user-facing result is equivalent.
 
@@ -149,6 +159,7 @@ Diff Computation (LCS in C)
 ### Highlight Groups
 
 **VSCode Colors** (from spec):
+
 - `diffEditor.insertedTextBackground` → Inserted lines (light green)
 - `diffEditor.removedTextBackground` → Removed lines (light red)
 - `diffEditor.insertedLineBackground` → Full line insert (deep green)
@@ -156,6 +167,7 @@ Diff Computation (LCS in C)
 - Character-level changes within lines
 
 **Our Implementation**:
+
 ```lua
 -- Line-level highlights
 DiffAdd (deep green background)
@@ -166,12 +178,13 @@ DiffText (light green/red background)
 ```
 
 **Mapping**:
-| VSCode Highlight | Our Highlight | Status |
-|------------------|---------------|--------|
-| insertedLineBackground | DiffAdd | ✅ PARITY |
-| removedLineBackground | DiffDelete | ✅ PARITY |
-| insertedTextBackground | DiffText | ✅ PARITY |
-| removedTextBackground | DiffText | ✅ PARITY |
+
+| VSCode Highlight       | Our Highlight | Status    |
+| ---------------------- | ------------- | --------- |
+| insertedLineBackground | DiffAdd       | ✅ PARITY |
+| removedLineBackground  | DiffDelete    | ✅ PARITY |
+| insertedTextBackground | DiffText      | ✅ PARITY |
+| removedTextBackground  | DiffText      | ✅ PARITY |
 
 **Verdict**: ✅ **FULL PARITY** - Visual presentation matches VSCode's diff colors.
 
@@ -182,6 +195,7 @@ DiffText (light green/red background)
 ### VSCode Implementation
 
 Uses Monaco's **View Zones** API:
+
 - Creates "zones" (empty space) in one editor to align with content in the other
 - Automatically synchronizes line numbers
 - Filler zones are invisible but take up vertical space
@@ -189,16 +203,19 @@ Uses Monaco's **View Zones** API:
 ### Our Implementation
 
 Uses Neovim's **Virtual Lines** (extmarks):
+
 - `nvim_buf_set_extmark()` with `virt_lines` option
 - Creates empty virtual lines that act as filler
 - Lines are numbered correctly due to virtual line insertion
 
 **Recent Fix** (2024-10-22):
+
 - ✅ Replaced naive diff with LCS-based algorithm
 - ✅ Properly distinguishes INSERT vs MODIFY
 - ✅ Generates filler lines correctly
 
 **Test Results**:
+
 ```
 Fixture (file_a vs file_b):
 - file_a: Lines 1,2,3,4,5
@@ -266,6 +283,7 @@ Result: ✅ PASS - Filler line correctly inserted at position 4
 ```
 
 **Comparison**:
+
 - **VSCode**: More layers, Monaco-specific APIs
 - **Ours**: Simpler, direct mapping to Neovim APIs
 - **Both**: Achieve same end result (side-by-side diff with proper alignment)
@@ -309,12 +327,14 @@ Result: ✅ PASS - Filler line correctly inserted at position 4
 ### ✅ **RENDERING MECHANISM: FULL PARITY**
 
 **Confirmed**:
+
 1. Our Lua rendering layer **correctly** translates the C render plan to Neovim buffers
 2. Filler lines work as expected (virtual lines)
 3. Highlights are applied correctly (both line-level and character-level)
 4. Visual presentation matches VSCode
 
 **Evidence**:
+
 - E2E tests pass
 - Filler line test passes
 - Visual inspection confirms correct colors and alignment
@@ -322,25 +342,27 @@ Result: ✅ PASS - Filler line correctly inserted at position 4
 ### ⚠️ **DIFF ALGORITHM: FUNCTIONAL PARITY, DIFFERENT IMPLEMENTATION**
 
 **Status**:
+
 - Our LCS algorithm produces **correct, minimal diffs**
 - Results are equivalent to VSCode for standard use cases
 - Edge cases may differ due to algorithmic differences (LCS vs Myers)
 - Character-level diff uses same Myers algorithm as VSCode ✅
 
 **Recommendation**:
+
 - **Option 1**: Keep LCS (simpler, working, correct)
 - **Option 2**: Implement Myers for 100% algorithmic parity (more complex)
 - **Suggested**: Keep LCS for MVP, document the difference
 
 ### 📊 **OVERALL ASSESSMENT**
 
-| Layer | Parity Status | Notes |
-|-------|---------------|-------|
-| **Diff Algorithm** | ⚠️ Functional Parity | LCS vs Myers, both produce minimal diffs |
-| **Rendering** | ✅ Full Parity | Correctly renders from C plan to Neovim |
-| **Visual Presentation** | ✅ Full Parity | Colors and layout match VSCode |
-| **Filler Lines** | ✅ Full Parity | Working correctly |
-| **Char-level Diff** | ✅ Full Parity | Uses Myers, matches VSCode |
+| Layer                   | Parity Status       | Notes                                    |
+| ----------------------- | ------------------- | ---------------------------------------- |
+| **Diff Algorithm**      | ⚠️ Functional Parity | LCS vs Myers, both produce minimal diffs |
+| **Rendering**           | ✅ Full Parity      | Correctly renders from C plan to Neovim  |
+| **Visual Presentation** | ✅ Full Parity      | Colors and layout match VSCode           |
+| **Filler Lines**        | ✅ Full Parity      | Working correctly                        |
+| **Char-level Diff**     | ✅ Full Parity      | Uses Myers, matches VSCode               |
 
 ---
 
@@ -352,7 +374,8 @@ Result: ✅ PASS - Filler line correctly inserted at position 4
 
 **Diff Algorithm**: ⚠️ **DIFFERENT BUT EQUIVALENT** - Our LCS approach produces correct, minimal diffs. The algorithmic difference is unlikely to impact user experience for the vast majority of use cases.
 
-**Recommendation**: 
+**Recommendation**:
+
 - **MVP Status**: ✅ **READY** - Current implementation achieves the core goals
 - **Future Enhancement**: Consider implementing Myers algorithm if edge-case differences are observed in practice
 - **No Action Required**: The rendering mechanism is working correctly and does not need changes
@@ -362,15 +385,18 @@ Result: ✅ PASS - Filler line correctly inserted at position 4
 ## 9. REFERENCES
 
 ### VSCode Source Code
+
 - Diff Editor Widget: `src/vs/editor/browser/widget/diffEditor/diffEditorWidget.ts`
 - Myers Algorithm: `src/vs/editor/common/diff/defaultLinesDiffComputer/algorithms/myersDiffAlgorithm.ts`
 - View Zones: `src/vs/editor/browser/widget/diffEditor/components/diffEditorViewZones/`
 
 ### Our Implementation
+
 - C Core: `c-diff-core/diff_core.c`
 - Lua Renderer: `lua/vscode-diff/init.lua`
 - Tests: `tests/e2e_test.lua`, `tests/test_filler.lua`
 
 ### Implementation Plan
+
 - Spec: `VSCODE_DIFF_MVP_IMPLEMENTATION_PLAN.md`
 - Filler Fix: `dev-docs/FILLER_LINE_FIX.md`

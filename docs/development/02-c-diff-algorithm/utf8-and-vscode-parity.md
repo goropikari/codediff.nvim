@@ -19,12 +19,14 @@ This section catalogs all fixes applied to c-diff-core to achieve VSCode parity 
 ### Critical Fixes
 
 #### 1. is_word_char() Underscore Exclusion
+
 **Commit:** af1f272
 **File:** `c-diff-core/src/char_level.c`
 **Issue:** C implementation included underscore (`_`) as a word character, VSCode does not
 **Impact:** Caused incorrect word boundary detection in `extendToEntireWord()`
 
 **VSCode Reference:**
+
 ```typescript
 // src/vs/editor/common/diff/defaultLinesDiffComputer/heuristicSequenceOptimizations.ts
 export function isWordChar(charCode: number): boolean {
@@ -35,6 +37,7 @@ export function isWordChar(charCode: number): boolean {
 ```
 
 **C Fix:**
+
 ```c
 // BEFORE (WRONG):
 static bool is_word_char(char c) {
@@ -52,12 +55,14 @@ static bool is_word_char(char c) {
 ---
 
 #### 2. merge_diffs() Start Position Update
+
 **Commit:** 87918da
 **File:** `c-diff-core/src/char_level.c`
 **Issue:** When merging overlapping diffs, only end positions were updated; start positions remained incorrect
 **Impact:** Column offsets in merged character-level diffs were wrong
 
 **VSCode Reference:**
+
 ```typescript
 // When merging diffs in extendDiffsToEntireWordIfAppropriate
 const result: SequenceDiff[] = [];
@@ -71,6 +76,7 @@ for (const diff of diffs) {
 ```
 
 **C Fix:**
+
 ```c
 // In merge_diffs() function:
 SequenceDiff merged = {
@@ -90,12 +96,14 @@ SequenceDiff merged = {
 ---
 
 #### 3. UTF-8 Character vs Byte Position Handling
+
 **Commit:** bc8a624
 **File:** `c-diff-core/src/sequence.c`
 **Issue:** C stores strings as byte arrays; JavaScript uses character positions. Multi-byte UTF-8 characters caused offset mismatches
 **Impact:** Files with Unicode characters (→, ©, emoji, etc.) had incorrect column positions
 
 **Language Difference:**
+
 ```javascript
 // JavaScript (VSCode)
 const str = "Hello→World";
@@ -107,6 +115,7 @@ strlen("Hello→World"); // 13 bytes! (→ is 3 bytes in UTF-8)
 ```
 
 **C Fix:**
+
 ```c
 // Added UTF-8 character counting:
 static int utf8_strlen(const char* str) {
@@ -134,12 +143,14 @@ static int utf8_byte_to_char_offset(const char* str, int byte_offset);
 ---
 
 #### 4. UTF-8 Column Calculation in translate_offset()
+
 **Commit:** 923de8d
 **File:** `c-diff-core/src/sequence.c`
 **Issue:** When translating character sequence offsets to line/column positions, byte offsets were used instead of character positions
 **Impact:** Incorrect column numbers in diff output for lines with multi-byte characters
 
 **VSCode Reference:**
+
 ```typescript
 // src/vs/editor/common/diff/defaultLinesDiffComputer/linesSliceCharSequence.ts
 public translateOffset(offset: number, preference: 'left' | 'right' = 'right'): Position {
@@ -154,6 +165,7 @@ public translateOffset(offset: number, preference: 'left' | 'right' = 'right'): 
 ```
 
 **C Fix:**
+
 ```c
 // In char_sequence_translate_offset():
 // Calculate column using UTF-8 character count, not byte count
@@ -173,12 +185,14 @@ Position pos = {
 ---
 
 #### 5. UTF-8 to UTF-16 Conversion for JavaScript Parity
+
 **Commit:** 1338805
 **File:** `c-diff-core/src/utf8_utils.c` (created)
 **Issue:** JavaScript strings are UTF-16 internally; some Unicode characters (emoji, etc.) are 2 UTF-16 code units but 1 JavaScript "character"
 **Impact:** Surrogate pair handling mismatched between C and JavaScript
 
 **Language Difference:**
+
 ```javascript
 // JavaScript counts UTF-16 code units:
 "😀".length;  // 2 (surrogate pair: \uD83D\uDE00)
@@ -188,6 +202,7 @@ utf8_strlen("😀");  // 1 character (4 bytes in UTF-8)
 ```
 
 **Initial Fix (Commit 1338805):**
+
 ```c
 // Added UTF-16 code unit conversion:
 int utf8_to_utf16_length(const char* utf8_str) {
@@ -205,12 +220,14 @@ int utf8_to_utf16_length(const char* utf8_str) {
 ```
 
 **Critical Enhancement (Commit abd6772):**
+
 ```c
 // Implemented UTF-16 code unit indexing to match JavaScript's charCodeAt():
 int char_sequence_get_utf16_offset_at_position(const CharSequence* seq, int line_idx, int col_1based);
 ```
 
 **VSCode Reference:**
+
 ```typescript
 // JavaScript automatically handles UTF-16:
 const str = "A😀B";
@@ -225,12 +242,14 @@ str.charCodeAt(3);  // 66 (B)
 ---
 
 #### 6. utf8proc Library Integration
+
 **Commit:** 56f27f9
 **Files:** `c-diff-core/Makefile`, `c-diff-core/src/utf8_utils.c`
 **Issue:** Self-implemented UTF-8/UTF-16 handling was incomplete and error-prone
 **Impact:** Complex Unicode handling (normalization, combining characters, etc.) still had edge cases
 
 **Fix:**
+
 ```makefile
 # Makefile changes:
 LDFLAGS += -lutf8proc
@@ -247,12 +266,14 @@ LDFLAGS += -lutf8proc
 ---
 
 #### 7. UTF-8 Utils Module Refactoring
+
 **Commit:** b84982e
 **Files:** `c-diff-core/include/utf8_utils.h`, `c-diff-core/src/utf8_utils.c`
 **Issue:** UTF-8 helper functions scattered across multiple files
 **Impact:** Code duplication, maintenance burden
 
 **Fix:**
+
 ```c
 // Centralized all UTF-8 utilities:
 // - utf8_strlen()
@@ -271,12 +292,14 @@ LDFLAGS += -lutf8proc
 ### Algorithm Correctness Fixes
 
 #### 8. extendToSubwords Flag Propagation
+
 **Commit:** 634cde4
 **File:** `c-diff-core/src/char_level.c`
 **Issue:** `extendToSubwords: false` flag from VSCode wasn't honored in C implementation
 **Impact:** Different word extension behavior
 
 **VSCode Reference:**
+
 ```typescript
 // vscode-diff.mjs (our Node wrapper):
 const result = diffComputer.computeDiff(file1Lines, file2Lines, {
@@ -288,6 +311,7 @@ const result = diffComputer.computeDiff(file1Lines, file2Lines, {
 ```
 
 **C Fix:**
+
 ```c
 // Ensure extendToSubwords defaults to false:
 bool use_subwords = false;  // Match VSCode default
@@ -300,10 +324,12 @@ bool use_subwords = false;  // Match VSCode default
 ### Current Status
 
 #### Test Results (200 test cases, 2 files)
+
 - **File 1:** `lua/vscode-diff/init.lua` (100 tests, most revised file)
 - **File 2:** `lua/vscode-diff/render.lua` (100 tests, second most revised file)
 
 #### Mismatch Analysis
+
 - **Total tests:** 200
 - **Mismatches:** 18 (~9%)
 - **Match rate:** 91%
@@ -313,6 +339,7 @@ bool use_subwords = false;  // Match VSCode default
 All 18 remaining mismatches are due to **UTF-16 surrogate pair boundary differences**:
 
 **Example:**
+
 ```
 File: lua/vscode-diff/render.lua
 C output:   L123:C45-L123:C47
@@ -335,6 +362,7 @@ These are **acceptable minor differences** that do not affect visual correctness
 ### VSCode Parity Verification
 
 #### Files Changed Since ef54a87
+
 ```
 c-diff-core/src/char_level.c    - is_word_char fix, merge_diffs fix
 c-diff-core/src/sequence.c      - UTF-8 character counting, translate_offset
@@ -345,7 +373,9 @@ c-diff-core/Makefile            - utf8proc library linking
 ```
 
 #### VSCode Reference Locations
+
 All fixes verified against VSCode source:
+
 - **Repository:** `microsoft/vscode`
 - **Primary Files:**
   - `src/vs/editor/common/diff/defaultLinesDiffComputer/heuristicSequenceOptimizations.ts`
@@ -357,6 +387,7 @@ All fixes verified against VSCode source:
 ### Testing Methodology
 
 #### Test Script: `scripts/test_diff_comparison.sh`
+
 ```bash
 # Extracts all git history versions of a file
 # Compares every adjacent pair using:
@@ -366,6 +397,7 @@ All fixes verified against VSCode source:
 ```
 
 #### Test Coverage
+
 - **100 comparisons** on `lua/vscode-diff/init.lua` (most revised)
 - **100 comparisons** on `lua/vscode-diff/render.lua` (second most revised)
 - Tests cover:
@@ -406,6 +438,7 @@ The C implementation now matches VSCode's diff algorithm with **91% exact parity
 ### Overview
 
 JavaScript and C handle strings fundamentally differently:
+
 - **JavaScript**: Strings are stored as UTF-16 code units internally. `str[i]` and `str.length` operate on UTF-16 code units.
 - **C**: Strings are typically UTF-8 byte arrays. We need explicit conversion to match JavaScript's behavior.
 
@@ -418,6 +451,7 @@ This refactoring extracts all the UTF-8 ↔ UTF-16 conversion logic into clearly
 Added at the top of `sequence.c` (after includes, before String Trimming Utilities):
 
 #### `get_utf16_substring_length()`
+
 **Purpose:** Count UTF-16 code units in a UTF-8 substring
 **JavaScript Equivalent:** `str.substring(start, end).length`
 **Why Needed:** JavaScript automatically counts UTF-16 units; C requires manual conversion
@@ -427,6 +461,7 @@ static int get_utf16_substring_length(const char* str_start, const char* str_end
 ```
 
 #### `convert_utf16_length_to_bytes()`
+
 **Purpose:** Convert a UTF-16 code unit count to UTF-8 byte count
 **JavaScript Equivalent:** Not needed (automatic in JS)
 **Why Needed:** To clip strings to a specific UTF-16 unit boundary when range->end_col is specified
@@ -436,6 +471,7 @@ static int convert_utf16_length_to_bytes(const char* str, int max_bytes, int tar
 ```
 
 #### `write_utf8_as_utf16_units()`
+
 **Purpose:** Convert UTF-8 string to UTF-16 code units and write to elements array
 **JavaScript Equivalent:** Not needed (strings are already UTF-16)
 **Why Needed:** The algorithm operates on UTF-16 code units to match JavaScript's behavior
@@ -446,10 +482,12 @@ static int write_utf8_as_utf16_units(const char* src, int num_utf16_units,
 ```
 
 Details:
+
 - BMP characters (U+0000-U+FFFF): Written as 1 code unit
 - Non-BMP characters (U+10000+): Written as 2 code units (surrogate pair: high 0xD800-0xDBFF, low 0xDC00-0xDFFF)
 
 #### `count_utf8_chars_in_byte_range()`
+
 **Purpose:** Count UTF-8 characters in a byte range of the elements array
 **JavaScript Equivalent:** Not needed (offset is automatically a character index)
 **Why Needed:** In `char_sequence_translate_offset()`, we need to count characters for column calculation
@@ -465,6 +503,7 @@ static int count_utf8_chars_in_byte_range(const uint32_t* elements, int start_by
 #### In `char_sequence_create_from_range()` - PASS 1
 
 **Before:** Complex inline UTF-8/UTF-16 conversion with temporary null-termination
+
 ```c
 // Count UTF-16 code units in the trimmed whitespace
 char saved_char = trimmed_start[0];
@@ -474,12 +513,14 @@ trimmed_ws_length_utf16_units = utf8_to_utf16_length(ws_start);
 ```
 
 **After:** Clean helper function call with clear intent
+
 ```c
 // Count trimmed whitespace in UTF-16 units (Language conversion)
 trimmed_ws_length_utf16_units = get_utf16_substring_length(ws_start, trimmed_start);
 ```
 
 **Before:** Manual UTF-8 iteration to convert UTF-16 length to bytes
+
 ```c
 // Convert UTF-16 length to byte length for trimmed content
 // This is complex - we need to iterate UTF-8 and count UTF-16 units
@@ -500,6 +541,7 @@ line_length_bytes = byte_count;
 ```
 
 **After:** Single helper function call
+
 ```c
 // Convert UTF-16 length to byte length (Language conversion)
 line_length_bytes = convert_utf16_length_to_bytes(trimmed_start, trimmed_len_bytes, line_length_utf16_units);
@@ -508,6 +550,7 @@ line_length_bytes = convert_utf16_length_to_bytes(trimmed_start, trimmed_len_byt
 #### In `char_sequence_create_from_range()` - PASS 2
 
 **Before:** Inline UTF-8 to UTF-16 conversion with surrogate pair handling
+
 ```c
 // Decode UTF-8 to UTF-16 code units (matching JavaScript string indexing)
 const char* src = line + start_col_bytes;
@@ -532,6 +575,7 @@ while (utf16_units_written < num_utf16_units && src[byte_pos] != '\0') {
 ```
 
 **After:** Clean helper function call
+
 ```c
 // Write UTF-8 string as UTF-16 code units (Language conversion)
 const char* src = line + start_col_bytes;
@@ -542,6 +586,7 @@ offset += utf16_units_written;
 #### In `char_sequence_translate_offset()`
 
 **Before:** Manual UTF-8 character counting with bit manipulation
+
 ```c
 // CRITICAL UTF-8 FIX: offset and line_start_offsets are in BYTES (because elements stores bytes),
 // but we need CHARACTER count for column calculation.
@@ -567,6 +612,7 @@ while (byte_idx < offset && byte_idx < seq->length) {
 ```
 
 **After:** Single helper function call with clear intent
+
 ```c
 // Language conversion: Count UTF-8 characters in elements array
 // JavaScript Note: In JS, offset is directly a character index (automatic)
@@ -581,6 +627,7 @@ int line_offset_chars = count_utf8_chars_in_byte_range(seq->elements,
 ### Improved Code Comments
 
 All refactored code now includes clear annotations:
+
 - **"JavaScript Note:"** - Explains how JavaScript handles this automatically
 - **"C Note:"** - Explains why C needs explicit handling
 - **"Language conversion:"** - Marks where UTF-8 ↔ UTF-16 conversion occurs
@@ -602,6 +649,7 @@ This makes it immediately clear which parts of the code are dealing with languag
 ### Refactoring Status
 
 ✅ **Completed:**
+
 - Helper functions added to `sequence.c`
 - PASS 1 refactored to use helpers
 - PASS 2 refactored to use helpers
@@ -610,6 +658,7 @@ This makes it immediately clear which parts of the code are dealing with languag
 - All tests pass with identical results
 
 ⏱️ **Future Improvements:**
+
 - Consider moving these helpers to `utf8_utils.c` if they're needed elsewhere
 - Add unit tests specifically for the helper functions
 - Document the surrogate pair handling in more detail
@@ -619,6 +668,7 @@ This makes it immediately clear which parts of the code are dealing with languag
 ### Refactoring Testing
 
 Tested with `scripts/test_diff_comparison.sh`:
+
 - **Before refactoring:** 16 mismatches in 50 tests
 - **After refactoring:** 16 mismatches in 50 tests (identical results)
 
@@ -635,6 +685,7 @@ The refactoring maintains 100% behavioral compatibility.
 ### Remaining Mismatches (Post-Refactoring)
 
 The remaining 16 mismatches are **NOT** due to UTF-8/UTF-16 handling. They are due to:
+
 1. **Myers algorithm tie-breaking differences** — When multiple edit paths have the same cost, C and TypeScript implementations make different choices
 2. **Column position calculation edge cases** — Minor differences in how boundary positions are calculated
 

@@ -7,6 +7,7 @@ This project uses semantic versioning (MAJOR.MINOR.PATCH) with automated version
 **Single source of truth:** `VERSION` file at repository root.
 
 All other files read from this:
+
 - `CMakeLists.txt` (root)
 - `c-diff-core/CMakeLists.txt`
 - Git tags (on release)
@@ -16,7 +17,7 @@ All other files read from this:
 Format: `MAJOR.MINOR.PATCH`
 
 - **PATCH** (0.3.0 → 0.3.1): Bug fixes, backward compatible
-- **MINOR** (0.3.0 → 0.4.0): New features, backward compatible  
+- **MINOR** (0.3.0 → 0.4.0): New features, backward compatible
 - **MAJOR** (0.3.0 → 1.0.0): Breaking changes, API changes
 
 ## Bumping Version
@@ -76,6 +77,7 @@ git commit -m "Add new feature"
 ### 2. Version Bump
 
 Choose the appropriate level:
+
 ```bash
 make bump-patch   # Bug fixes only
 make bump-minor   # New features
@@ -110,6 +112,7 @@ make version
 ### VERSION File
 
 Contains single line with version number:
+
 ```
 0.3.0
 ```
@@ -117,6 +120,7 @@ Contains single line with version number:
 ### CMake Integration
 
 CMakeLists.txt reads VERSION file:
+
 ```cmake
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" PROJECT_VERSION)
 string(STRIP "${PROJECT_VERSION}" PROJECT_VERSION)
@@ -126,12 +130,13 @@ project(codediff-nvim VERSION ${PROJECT_VERSION})
 ### Bump Script
 
 ES Module script (`scripts/bump_version.mjs`):
+
 1. Reads current version from VERSION file
 2. Increments appropriate component
 3. Writes new version back
 4. Shows next steps
 
-**Requirements:** Node.js (already needed for tests)  
+**Requirements:** Node.js (already needed for tests)\
 **Style:** ES modules (`.mjs`) - modern JavaScript
 
 ## Examples
@@ -189,6 +194,7 @@ git push && git push --tags
 ### Wrong version bumped?
 
 Just edit VERSION file manually:
+
 ```bash
 echo "0.3.0" > VERSION
 git add VERSION
@@ -198,6 +204,7 @@ git commit -m "Revert version to 0.3.0"
 ### Tag already exists?
 
 Delete and recreate:
+
 ```bash
 git tag -d v0.3.0
 git tag v0.3.0
@@ -208,6 +215,7 @@ git push origin v0.3.0
 ### CMake not picking up new version?
 
 Clean and rebuild:
+
 ```bash
 make clean
 cmake -B build

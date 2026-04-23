@@ -57,6 +57,7 @@ Load with FFI ✓
 ### Operating System
 
 Detected using `ffi.os`:
+
 - `Windows` → `"windows"`
 - `OSX` → `"macos"`
 - Other → `"linux"`
@@ -64,6 +65,7 @@ Detected using `ffi.os`:
 ### Architecture
 
 Detected using `vim.loop.os_uname().machine`:
+
 - `x86_64`, `amd64`, `x64` → `"x64"`
 - `aarch64`, `arm64` → `"arm64"`
 
@@ -78,11 +80,13 @@ Detected using `vim.loop.os_uname().machine`:
 The system reads the `VERSION` file in the plugin root to determine which library version to download. This ensures compatibility between the Lua code and C library.
 
 **VERSION file format:**
+
 ```
 0.8.0
 ```
 
 **Download URL construction:**
+
 ```lua
 local url = string.format(
   "https://github.com/esmuellert/vscode-diff.nvim/releases/download/v%s/%s",
@@ -123,6 +127,7 @@ The installer tries multiple download methods in order:
 ### Escaping Strategy
 
 For `os.execute()` fallback:
+
 ```lua
 local escaped = arg:gsub("'", "'\\''")  -- Escape single quotes
 local cmd = string.format("'%s'", escaped)
@@ -131,6 +136,7 @@ local cmd = string.format("'%s'", escaped)
 ### HTTPS Only
 
 All downloads are performed over HTTPS from GitHub's trusted domain:
+
 ```
 https://github.com/esmuellert/vscode-diff.nvim/releases/download/...
 ```
@@ -160,6 +166,7 @@ Download failed: [error details]
 ```
 
 **Troubleshooting:**
+
 1. Check internet connectivity
 2. Verify access to github.com
 3. Check if release exists for your platform
@@ -178,6 +185,7 @@ The installer automatically detects version mismatches using versioned library f
 4. **Auto-Update**: If versions don't match, downloads correct version and removes old file
 
 **Update Flow:**
+
 ```
 Plugin loads → Read VERSION from file (in init.lua)
   ↓
@@ -191,6 +199,7 @@ Version matches? → Use existing library
 ```
 
 **Benefits:**
+
 - No separate version marker file needed
 - Version is explicit in the filename
 - Easy to see installed version with `ls libvscode_diff*`
@@ -205,6 +214,7 @@ This ensures users always have the correct library version without manual interv
 Installs or updates the library to match the VERSION file.
 
 **Usage:**
+
 ```vim
 :CodeDiff install
 ```
@@ -214,25 +224,27 @@ Installs or updates the library to match the VERSION file.
 Forces reinstallation, even if library already exists and version matches.
 
 **Usage:**
+
 ```vim
 :CodeDiff install!
 ```
 
 **Use cases:**
+
 - Troubleshooting corrupted library
 - Forcing a clean reinstall
 - Testing installation process
 
 ## Supported Platforms
 
-| OS | Architecture | Download Filename | Local Filename |
-|----|--------------|-------------------|----------------|
-| Linux | x64 | `libvscode_diff_linux_x64_0.8.0.so` | `libvscode_diff_0.8.0.so` |
-| Linux | arm64 | `libvscode_diff_linux_arm64_0.8.0.so` | `libvscode_diff_0.8.0.so` |
-| macOS | x64 | `libvscode_diff_macos_x64_0.8.0.dylib` | `libvscode_diff_0.8.0.dylib` |
-| macOS | arm64 | `libvscode_diff_macos_arm64_0.8.0.dylib` | `libvscode_diff_0.8.0.dylib` |
-| Windows | x64 | `libvscode_diff_windows_x64_0.8.0.dll` | `libvscode_diff_0.8.0.dll` |
-| Windows | arm64 | `libvscode_diff_windows_arm64_0.8.0.dll` | `libvscode_diff_0.8.0.dll` |
+| OS      | Architecture | Download Filename                        | Local Filename               |
+| ------- | ------------ | ---------------------------------------- | ---------------------------- |
+| Linux   | x64          | `libvscode_diff_linux_x64_0.8.0.so`      | `libvscode_diff_0.8.0.so`    |
+| Linux   | arm64        | `libvscode_diff_linux_arm64_0.8.0.so`    | `libvscode_diff_0.8.0.so`    |
+| macOS   | x64          | `libvscode_diff_macos_x64_0.8.0.dylib`   | `libvscode_diff_0.8.0.dylib` |
+| macOS   | arm64        | `libvscode_diff_macos_arm64_0.8.0.dylib` | `libvscode_diff_0.8.0.dylib` |
+| Windows | x64          | `libvscode_diff_windows_x64_0.8.0.dll`   | `libvscode_diff_0.8.0.dll`   |
+| Windows | arm64        | `libvscode_diff_windows_arm64_0.8.0.dll` | `libvscode_diff_0.8.0.dll`   |
 
 **Note:** The download filename includes platform information (`{os}_{arch}`), but the local filename only includes the version. This allows FFI to load the library using just the version number.
 
@@ -261,13 +273,13 @@ Forces reinstallation, even if library already exists and version matches.
    ```bash
    # Simulate old version
    touch libvscode_diff_0.7.0.so
-   
+
    # Update VERSION file
    echo "0.8.0" > VERSION
-   
+
    # Load plugin - should auto-update
    nvim -c "lua require('vscode-diff.diff')"
-   
+
    # Verify old version removed
    ls -lh libvscode_diff_*
    # Should only show: libvscode_diff_0.8.0.so

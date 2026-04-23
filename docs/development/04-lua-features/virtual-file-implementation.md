@@ -26,12 +26,12 @@ BufferType = {
 
 The system is **generalized** and supports all 4 combinations:
 
-| Left Buffer    | Right Buffer   | Use Case                                    |
-|----------------|----------------|---------------------------------------------|
-| VIRTUAL_FILE   | REAL_FILE      | **Git diff** (current implementation)       |
-| SCRATCH        | SCRATCH        | **File-to-file diff** (current)             |
-| VIRTUAL_FILE   | VIRTUAL_FILE   | Future: Diff two git revisions              |
-| REAL_FILE      | REAL_FILE      | Future: Diff two open buffers               |
+| Left Buffer  | Right Buffer | Use Case                              |
+| ------------ | ------------ | ------------------------------------- |
+| VIRTUAL_FILE | REAL_FILE    | **Git diff** (current implementation) |
+| SCRATCH      | SCRATCH      | **File-to-file diff** (current)       |
+| VIRTUAL_FILE | VIRTUAL_FILE | Future: Diff two git revisions        |
+| REAL_FILE    | REAL_FILE    | Future: Diff two open buffers         |
 
 ### Design Principles
 
@@ -45,6 +45,7 @@ The system is **generalized** and supports all 4 combinations:
 ## Current Buffer Modes
 
 ### 1. Git Diff Mode (VIRTUAL_FILE + REAL_FILE)
+
 - **Used for:** `:CodeDiff HEAD` (comparing working file with git revision)
 - **Left buffer:** Virtual file with `codediff://` URL
 - **Right buffer:** Real file buffer (working file)
@@ -53,6 +54,7 @@ The system is **generalized** and supports all 4 combinations:
 - **Lifecycle:** Virtual buffer cleaned up when tab closes
 
 ### 2. File-to-File Diff Mode (SCRATCH + SCRATCH)
+
 - **Used for:** `:CodeDiff file1 file2` (comparing two actual files)
 - **Left buffer:** Scratch buffer with content from first file
 - **Right buffer:** Scratch buffer with content from second file
@@ -69,11 +71,13 @@ The system is **generalized** and supports all 4 combinations:
 Vim-fugitive uses `fugitive://` URLs to create "real" file buffers that LSP can attach to. We implemented the same pattern for git diffs:
 
 **URL Format:**
+
 ```
 codediff:///path/to/git-root///commit-hash/relative/path/to/file.lua
 ```
 
 **Example:**
+
 ```
 codediff:////home/user/project///HEAD/src/file.lua
 ```
@@ -87,11 +91,13 @@ codediff:////home/user/project///HEAD/src/file.lua
 **Purpose:** Handle virtual file URL scheme for git revisions
 
 **Key Functions:**
+
 - `create_url(git_root, commit, filepath)` - Generate codediff:// URL
 - `parse_url(url)` - Parse URL back to components
 - `setup()` - Register BufReadCmd and BufWriteCmd autocmds
 
 **How It Works:**
+
 1. **BufReadCmd Autocmd** intercepts reads of `codediff://` URLs
 2. **git.get_file_at_revision()** fetches content from git
 3. **Populates Buffer** with historical content
@@ -116,6 +122,7 @@ codediff:////home/user/project///HEAD/src/file.lua
 ### 2. Updated View Creation (`lua/vscode-diff/render/view.lua`)
 
 **Changes:**
+
 - Detect if this is a git diff (has `git_revision` and `git_root`)
 - For git diffs: Create virtual file URL buffer instead of scratch buffer
 - Skip setting content (BufReadCmd handles it)
@@ -123,6 +130,7 @@ codediff:////home/user/project///HEAD/src/file.lua
 - Apply diff highlights AFTER virtual file loads
 
 **Flow for Virtual Files:**
+
 ```lua
 1. Create buffer with codediff:// URL (vim.fn.bufadd)
 2. Create windows and display buffer
@@ -136,6 +144,7 @@ codediff:////home/user/project///HEAD/src/file.lua
 ```
 
 **Flow for Non-Virtual Files (unchanged):**
+
 ```lua
 1. Create scratch buffer
 2. Set content immediately
@@ -148,6 +157,7 @@ codediff:////home/user/project///HEAD/src/file.lua
 ### 3. Updated Commands (`lua/vscode-diff/commands.lua`)
 
 **Changes:**
+
 - Pass `git_revision` and `git_root` to `create_diff_view()`
 - These trigger virtual file creation
 
@@ -166,6 +176,7 @@ render.create_diff_view(lines_git, lines_current, lines_diff, {
 **Removed:** Content matching check (no longer needed!)
 
 **Before:**
+
 ```lua
 -- Check if buffers have same content
 if content_differs then
@@ -174,12 +185,14 @@ end
 ```
 
 **After:**
+
 ```lua
 -- With virtual files, LSP analyzes the correct content
 -- No content check needed!
 ```
 
 **Why This Works:**
+
 - Virtual file has its own URI (`codediff://...`)
 - LSP server sees it as a separate file
 - Analyzes the buffer's actual content (git historical version)
@@ -192,11 +205,13 @@ end
 ### ✅ Accurate Semantic Highlighting
 
 **Before (scratch buffers):**
+
 - LSP analyzed current file
 - Applied tokens to historical content
 - **Result:** Misaligned, wrong highlights
 
 **After (virtual files):**
+
 - LSP analyzes virtual file's content
 - Tokens match the historical version
 - **Result:** Perfect highlighting! ✨
@@ -204,6 +219,7 @@ end
 ### ✅ Full LSP Features
 
 LSP servers can now attach to left buffer:
+
 - ✅ Semantic tokens
 - ✅ Hover information (if enabled)
 - ✅ Go-to-definition (works within that version)
@@ -212,6 +228,7 @@ LSP servers can now attach to left buffer:
 ### ✅ Matches vim-fugitive
 
 Our implementation follows the same proven architecture:
+
 - Virtual URL scheme
 - BufReadCmd handler
 - Async content loading
@@ -224,6 +241,7 @@ Our implementation follows the same proven architecture:
 ### Test Coverage
 
 **11 semantic token tests** covering:
+
 1. Module loading
 2. Version compatibility
 3. Bit operations
@@ -237,14 +255,16 @@ Our implementation follows the same proven architecture:
 11. **Virtual file URL creation/parsing** ← NEW
 
 **All 34 integration tests pass:**
+
 - 10 FFI tests
-- 8 Git tests  
+- 8 Git tests
 - 5 Autoscroll tests
 - 11 Semantic token tests
 
 ### Validation
 
 Tested with headless Neovim:
+
 ```bash
 ✅ Virtual buffer loaded: true
 ✅ Content lines: 10
@@ -259,10 +279,12 @@ Tested with headless Neovim:
 ## Files Modified/Created
 
 ### New Files
+
 1. `lua/vscode-diff/virtual_file.lua` (96 lines)
    - Virtual file URL scheme implementation
 
-### Modified Files  
+### Modified Files
+
 1. `lua/vscode-diff/init.lua`
    - Setup virtual_file.setup()
 
@@ -289,12 +311,14 @@ Tested with headless Neovim:
 ## Performance
 
 **Virtual File Creation:**
+
 - URL generation: < 1ms
 - BufReadCmd trigger: < 1ms
 - Git content fetch: 10-50ms (async)
 - Total perceived latency: ~0ms (async!)
 
 **No Performance Impact:**
+
 - Content loading is async
 - Diff view opens immediately
 - Highlights apply when ready
@@ -304,16 +328,19 @@ Tested with headless Neovim:
 ## Edge Cases Handled
 
 ✅ **Error Handling:**
+
 - Invalid git revision → Error message in buffer
 - Missing file → Error message in buffer
 - LSP not available → Falls back to TreeSitter only
 
 ✅ **Buffer Lifecycle:**
+
 - Cleanup autocmds after highlights applied
 - Proper readonly/modifiable settings
 - No buffer leaks
 
 ✅ **Window Management:**
+
 - Cursor positioning for virtual files
 - Auto-scroll after content loads
 - Scrollbind works correctly
@@ -323,6 +350,7 @@ Tested with headless Neovim:
 ## Future Improvements
 
 Potential enhancements:
+
 1. Cache virtual file content to avoid repeated git calls
 2. Support for staged changes (`:0:` index)
 3. Support for working tree changes
@@ -350,6 +378,7 @@ We successfully implemented a **production-ready virtual file system** that:
 ### Motivation
 
 The original implementation had hardcoded assumptions about buffer types:
+
 - Git diff mode → left is virtual file, right is real file
 - File-to-file mode → both are scratch buffers
 
@@ -365,6 +394,7 @@ This was inflexible and made the code harder to understand and extend.
 ### What Changed
 
 #### Before (Implicit Mode Detection)
+
 ```lua
 -- view.lua decided based on opts
 local mode = determine_buffer_mode(opts)  -- VIRTUAL_FILE or REAL_BUFFER
@@ -376,6 +406,7 @@ end
 ```
 
 #### After (Explicit Buffer Types)
+
 ```lua
 -- commands.lua decides and passes explicit types
 render.create_diff_view(lines_a, lines_b, diff, {
@@ -397,19 +428,21 @@ render.create_diff_view(lines_a, lines_b, diff, {
 ### API Changes
 
 **New Public API:**
+
 - `render.BufferType` enum exported
 - `view.create()` now requires `left_type`, `right_type`, `left_config`, `right_config`
 
 **Backward Compatibility:**
+
 - Old API is REMOVED (breaking change)
 - All callers updated to new explicit API
 - All tests updated and passing
 
 ### Testing
 
-✅ All 34 existing integration tests pass  
-✅ Git diff with virtual files works correctly  
-✅ File-to-file diff with scratch buffers works correctly  
+✅ All 34 existing integration tests pass\
+✅ Git diff with virtual files works correctly\
+✅ File-to-file diff with scratch buffers works correctly\
 ✅ Buffer lifecycle management works for all types
 
 ---

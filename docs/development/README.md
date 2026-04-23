@@ -67,17 +67,17 @@ docs/development/
 
 ## 🕐 Timeline
 
-| Date | Milestone |
-|------|-----------|
-| Oct 2024 | MVP: LCS diff + basic rendering + filler lines |
-| Oct 23-25, 2024 | Advanced diff: Myers O(ND), line optimization, char refinement |
+| Date            | Milestone                                                                  |
+| --------------- | -------------------------------------------------------------------------- |
+| Oct 2024        | MVP: LCS diff + basic rendering + filler lines                             |
+| Oct 23-25, 2024 | Advanced diff: Myers O(ND), line optimization, char refinement             |
 | Oct 25-27, 2024 | Parity chase: 3 evaluations, dozens of fixes (DP, hashing, scoring, UTF-8) |
-| Oct 28-29, 2025 | VSCode extraction tool, UTF-8/UTF-16 comprehensive fixes |
-| Oct 26, 2025 | Cross-platform compatibility (Windows MSVC support) |
-| Oct 27, 2025 | Lua integration: git revision diff, rendering improvements |
-| Nov 2025 | Virtual files, semantic tokens, auto-refresh, timeout fix, installer |
-| Nov 12, 2025 | Explorer mode with file sidebar |
-| Dec 2025 | Merge tool alignment parity, architecture refactor planning |
+| Oct 28-29, 2025 | VSCode extraction tool, UTF-8/UTF-16 comprehensive fixes                   |
+| Oct 26, 2025    | Cross-platform compatibility (Windows MSVC support)                        |
+| Oct 27, 2025    | Lua integration: git revision diff, rendering improvements                 |
+| Nov 2025        | Virtual files, semantic tokens, auto-refresh, timeout fix, installer       |
+| Nov 12, 2025    | Explorer mode with file sidebar                                            |
+| Dec 2025        | Merge tool alignment parity, architecture refactor planning                |
 
 ---
 
@@ -90,4 +90,3 @@ make
 # Run tests
 make test
 ```
-

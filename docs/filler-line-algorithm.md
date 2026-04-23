@@ -22,6 +22,7 @@ The filler line algorithm ensures that corresponding lines in a side-by-side dif
 This implementation precisely matches VSCode's diff rendering behavior by using the same alignment logic from VSCode's TypeScript implementation.
 
 **Implementation Location**:
+
 - **Our code**: `lua/vscode-diff/render.lua`, function `calculate_fillers()` (lines 283-367)
 - **VSCode reference**: `src/vs/editor/browser/widget/diffEditor/features/diffEditorViewZones.ts`, function `computeRangeAlignment()` (lines 475-615)
 
@@ -32,6 +33,7 @@ This implementation precisely matches VSCode's diff rendering behavior by using 
 In side-by-side diff view, filler lines are invisible placeholder lines inserted to ensure corresponding content aligns vertically across both editors.
 
 **Example**:
+
 ```
 Original (left)          Modified (right)
 -----------------        ------------------
@@ -54,11 +56,13 @@ Without fillers, line 13 in the original would appear at a different vertical po
 The algorithm operates in two phases:
 
 ### Phase 1: Create Alignments
+
 Process each diff mapping to determine where original and modified lines should align. This produces a list of alignment points.
 
 **Key concept**: An "alignment" defines a range of lines on both sides that should be vertically synchronized.
 
 ### Phase 2: Convert Alignments to Fillers
+
 For each alignment where line counts differ, insert filler lines on the side with fewer lines.
 
 ```
@@ -93,7 +97,7 @@ mapping = {
 
 ### Phase 1: Creating Alignments
 
-**Location**: `lua/vscode-diff/render.lua`, lines 285-339  
+**Location**: `lua/vscode-diff/render.lua`, lines 285-339\
 **VSCode reference**: `diffEditorViewZones.ts`, lines 475-615
 
 #### Step 1.1: Initialize Tracking Variables
@@ -106,6 +110,7 @@ local first = true
 ```
 
 **Purpose**:
+
 - `alignments`: Collects all alignment points for this mapping
 - `last_orig_line`, `last_mod_line`: Track the current position as we process inner changes (passed from previous mapping for global gap handling)
 - `first`: VSCode's "first flag" - allows the initial alignment even if position hasn't advanced
@@ -204,15 +209,18 @@ end
 **Purpose**: Skip redundant alignments where neither side has advanced, but allow the very first alignment.
 
 **Why the `first` flag is critical**:
+
 - **Without it**: The first inner change at position `emit(start, start)` would be skipped because `start == start`, breaking alignments that need to start at the mapping beginning.
 - **With it**: The first call proceeds, setting `first=false`, then subsequent redundant calls are properly skipped.
 
 **The OR logic** (`==` on either side):
+
 - Skips alignment if **either** the original **or** modified position hasn't advanced
 - This prevents creating multiple small alignments when changes span the same original line
 - Forces the algorithm to wait until **both** sides advance before creating a new alignment
 
 **VSCode reference**: Lines 536-540 in `diffEditorViewZones.ts`
+
 ```typescript
 if (first) {
   first = false;
@@ -232,6 +240,7 @@ local mod_range_len = mod_line_exclusive - last_mod_line
 **Purpose**: Determine how many lines this alignment covers on each side.
 
 **Example**:
+
 - `last_orig_line = 35`, `orig_line_exclusive = 36` → `orig_range_len = 1`
 - `last_mod_line = 35`, `mod_line_exclusive = 39` → `mod_range_len = 4`
 
@@ -293,6 +302,7 @@ end
 **Purpose**: Align the unchanged text that appears **before** the change on the line.
 
 **Example**:
+
 ```
 Original: "    VERTEX MODE (Full Enterprise Setup with -Vertex)"
                                                           ^
@@ -323,6 +333,7 @@ end
 **Purpose**: Align the unchanged text that appears **after** the change on the line.
 
 **Example**:
+
 ```
 Original Line 1216: "#region Step 5: Initialize Development Environment"
                     ^
@@ -352,6 +363,7 @@ emit_alignment(mapping.original.end_line, mapping.modified.end_line)
 **Why this is critical**: This acts as a "safety net" that ensures the entire mapping is properly aligned, even if all inner change alignments were skipped.
 
 **Example - Line 35**:
+
 - Inner changes: All call `emit(35, ...)` which get skipped by the OR check
 - Final alignment: `emit(36, 39)` using mapping end boundaries
 - Result: Creates `[35,36)→[35,39)` with 3 fillers
@@ -364,7 +376,7 @@ emit_alignment(mapping.original.end_line, mapping.modified.end_line)
 
 ### Phase 2: Converting Alignments to Fillers
 
-**Location**: `lua/vscode-diff/render.lua`, lines 342-367  
+**Location**: `lua/vscode-diff/render.lua`, lines 342-367\
 **VSCode reference**: The filler insertion logic is integrated into VSCode's view zone creation
 
 #### Step 2.1: Iterate Through Alignments
@@ -406,11 +418,13 @@ end
 **Position calculation**: `after_line = end - 1`
 
 **Why subtract 1**:
+
 - Ranges use exclusive end: `[35,36)` means line 35
 - To insert fillers **after** line 35, we specify `after_line = 36 - 1 = 35`
 - In Neovim's extmark API, `after_line = 35` means "below line 35"
 
 **Example**:
+
 ```
 Alignment: orig[35,36) → mod[35,39)
 - orig_len = 1, mod_len = 4
@@ -434,6 +448,7 @@ The algorithm handles three distinct scenarios based on inner change characteris
 **Purpose**: Align unchanged text before the change
 
 **Example from PS1 diff**:
+
 ```
 Mapping [0]: Lines 14-14 → Lines 14-14
 Inner: L14:C53-C53 → L14:C53-C54
@@ -445,6 +460,7 @@ Modified: "    VERTEX MODE (Full Enterprise Setup with -Vertex):"
 ```
 
 **Processing**:
+
 1. BEFORE check: `53 > 1 and 53 > 1` → TRUE
 2. Call `emit(14, 14)` with `first=true`
 3. Sets `first=false`, creates empty alignment (skipped)
@@ -462,6 +478,7 @@ Modified: "    VERTEX MODE (Full Enterprise Setup with -Vertex):"
 **Purpose**: Align unchanged text after the change
 
 **Example from PS1 diff**:
+
 ```
 Mapping [4]: Lines 1216-1249 → Lines 1219-1269
 Inner: L1216:C1-C1 → L1219:C1-L1222:C5
@@ -473,6 +490,7 @@ Modified: (4 lines inserted before existing content)
 ```
 
 **Processing**:
+
 1. BEFORE check: `1 > 1` → FALSE (skip)
 2. AFTER check: `1 <= 52` → TRUE
 3. Call `emit(1216, 1222)` with `first=true`
@@ -492,6 +510,7 @@ Modified: (4 lines inserted before existing content)
 **Purpose**: Use mapping boundaries as "ground truth"
 
 **Example from PS1 diff**:
+
 ```
 Mapping [3]: Lines 35-35 → Lines 35-38
 Inner: L35:C15-C15 → L35:C15-C20
@@ -502,15 +521,16 @@ Inner: L35:C50-C52 → L36:C38-L38:C5
 
 **Processing**:
 
-| Inner Change | BEFORE Check | AFTER Check | Result |
-|--------------|--------------|-------------|--------|
-| IC1 | `emit(35,35)` first=true | `emit(35,35)` | first→false, skipped |
-| IC2 | `emit(35,35)` 35==35 | `emit(35,36)` 35==35 | SKIPPED |
-| IC3 | `emit(35,36)` 35==35 | `emit(35,36)` 35==35 | SKIPPED |
-| IC4 | `emit(35,36)` 35==35 | `emit(35,38)` 35==35 | SKIPPED |
-| **FINAL** | — | — | `emit(36,39)` **CREATES** |
+| Inner Change | BEFORE Check             | AFTER Check          | Result                    |
+| ------------ | ------------------------ | -------------------- | ------------------------- |
+| IC1          | `emit(35,35)` first=true | `emit(35,35)`        | first→false, skipped      |
+| IC2          | `emit(35,35)` 35==35     | `emit(35,36)` 35==35 | SKIPPED                   |
+| IC3          | `emit(35,36)` 35==35     | `emit(35,36)` 35==35 | SKIPPED                   |
+| IC4          | `emit(35,36)` 35==35     | `emit(35,38)` 35==35 | SKIPPED                   |
+| **FINAL**    | —                        | —                    | `emit(36,39)` **CREATES** |
 
 **Final alignment**:
+
 - Calls `emit(36, 39)` using mapping end boundaries
 - Check: `36 == 35 or 39 == 35` → FALSE (both advanced!)
 - Creates `[35,36)→[35,39)` with `orig_len=1, mod_len=4`
@@ -539,6 +559,7 @@ end
 **Problem**: Only skips when **both** sides haven't advanced.
 
 **Line 35 result**:
+
 - `emit(35, 36)`: Check `35 <= 35 AND 36 <= 35` → FALSE, proceeds
 - `emit(35, 38)`: Check `35 <= 35 AND 38 <= 35` → FALSE, proceeds
 - Creates multiple alignments: `[35,35)→[35,36)`, `[35,35)→[36,38)`, `[35,36)→[38,39)`
@@ -557,6 +578,7 @@ end
 **Solution**: Skips when **either** side hasn't advanced (after first).
 
 **Line 35 result**:
+
 - First `emit(35, 35)`: `first=true` → proceeds, sets `first=false`
 - `emit(35, 36)`: Check `35 == 35 OR 36 == 35` → TRUE, skip
 - `emit(35, 38)`: Check `35 == 35 OR 38 == 35` → TRUE, skip
@@ -565,6 +587,7 @@ end
 - Fillers placed after line 35 ✓
 
 **The `first` flag prevents over-skipping**:
+
 - Without it, `emit(1216, 1222)` would be skipped (1216 == 1216)
 - With it, the initial alignment at the mapping start proceeds correctly
 
@@ -577,12 +600,14 @@ end
 **Change**: Added colon at end of line
 
 **Data**:
+
 ```
 Mapping [0]: orig[14,15), mod[14,15)
 Inner: L14:C53-C53 → L14:C53-C54
 ```
 
 **Flow**:
+
 1. Initialize: `last_orig=14, last_mod=14, first=true`
 2. BEFORE: `emit(14, 14)` → `first=false`, empty alignment
 3. AFTER: Skipped (change at line end)
@@ -597,12 +622,14 @@ Inner: L14:C53-C53 → L14:C53-C54
 **Change**: Inserted 3 lines before existing line
 
 **Data**:
+
 ```
 Mapping [4]: orig[1216,1250), mod[1219,1270)
 Inner: L1216:C1-C1 → L1219:C1-L1222:C5
 ```
 
 **Flow**:
+
 1. Initialize: `last_orig=1216, last_mod=1219, first=true` (from previous mapping via global state)
 2. Gap alignment: `handle_gap_alignment(1216, 1219)` creates alignment for gap
 3. BEFORE: Skipped (starts at column 1)
@@ -621,12 +648,14 @@ Inner: L1216:C1-C1 → L1219:C1-L1222:C5
 **Change**: Modified 1 line that became 4 lines
 
 **Data**:
+
 ```
 Mapping [3]: orig[35,36), mod[35,39)
 4 inner changes, all starting on original line 35
 ```
 
 **Flow**:
+
 1. Initialize: `last_orig=35, last_mod=35, first=true`
 2. IC1: `emit(35, 35)` → `first=false`, no alignment created
 3. IC2-4: All `emit(35, ...)` → skipped (35 == 35)
@@ -646,6 +675,7 @@ Mapping [3]: orig[35,36), mod[35,39)
 **Primary file**: `src/vs/editor/browser/widget/diffEditor/features/diffEditorViewZones.ts`
 
 Key functions:
+
 - `computeRangeAlignment()` (lines 475-615): Main alignment logic
 - `DiffMapping` type (lines 50-70): Data structure
 - View zone creation (lines 350-450): Filler insertion
@@ -657,6 +687,7 @@ Key functions:
 **File**: `lua/vscode-diff/render.lua`
 
 Key functions:
+
 - `calculate_fillers()` (lines 283-367): Complete algorithm
 - `emit_alignment()` (lines 290-318): Alignment creation
 - Inner change processing (lines 322-336): BEFORE/AFTER checks
@@ -669,16 +700,19 @@ Key functions:
 The filler line algorithm ensures perfect visual alignment in side-by-side diff view through a carefully designed two-phase process:
 
 **Phase 1 - Create Alignments**:
+
 - Process inner changes with BEFORE and AFTER checks
 - Use OR logic with first flag to prevent redundant alignments
 - Apply final mapping alignment as safety net
 
 **Phase 2 - Convert to Fillers**:
+
 - Calculate line count differences
 - Insert fillers on the shorter side
 - Position fillers correctly using exclusive end notation
 
 **Key design decisions**:
+
 - **Global gap handling**: Maintains `last_orig_line`/`last_mod_line` across all mappings to process gaps between changes
 - **OR redundancy check**: Prevents multiple alignments when original line hasn't advanced
 - **First flag**: Allows initial alignment at mapping start

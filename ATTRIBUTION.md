@@ -8,11 +8,11 @@ This project includes code from or is derived from the following open source pro
 
 ### utf8proc
 
-**License**: MIT License  
-**Copyright**: Copyright (c) 2014-2021 Steven G. Johnson, Jiahao Chen, Tony Kelman, Jonas Fonseca, and other contributors  
-**Source**: https://github.com/JuliaStrings/utf8proc  
-**Location**: `libvscode-diff/vendor/`  
-**Purpose**: UTF-8 Unicode string processing  
+**License**: MIT License\
+**Copyright**: Copyright (c) 2014-2021 Steven G. Johnson, Jiahao Chen, Tony Kelman, Jonas Fonseca, and other contributors\
+**Source**: https://github.com/JuliaStrings/utf8proc\
+**Location**: `libvscode-diff/vendor/`\
+**Purpose**: UTF-8 Unicode string processing
 
 Full license text: [libvscode-diff/vendor/utf8proc_LICENSE.md](libvscode-diff/vendor/utf8proc_LICENSE.md)
 
@@ -22,12 +22,13 @@ Full license text: [libvscode-diff/vendor/utf8proc_LICENSE.md](libvscode-diff/ve
 
 ### Microsoft Visual Studio Code
 
-**License**: MIT License  
-**Copyright**: Copyright (c) Microsoft Corporation  
-**Source**: https://github.com/microsoft/vscode  
+**License**: MIT License\
+**Copyright**: Copyright (c) Microsoft Corporation\
+**Source**: https://github.com/microsoft/vscode\
 **Description**: The diff computation algorithm in this project is a C port of VSCode's `defaultLinesDiffComputer` implementation. The algorithm, data structures, and optimization heuristics are derived from VSCode's TypeScript source code.
 
 **Key Components Ported**:
+
 - Myers diff algorithm (`src/vs/editor/common/diff/defaultLinesDiffComputer/algorithms/myersDiffAlgorithm.ts`)
 - Dynamic Programming algorithm (`src/vs/editor/common/diff/defaultLinesDiffComputer/algorithms/dynamicProgrammingDiffing.ts`)
 - Line-level optimization heuristics (`src/vs/editor/common/diff/defaultLinesDiffComputer/heuristicSequenceOptimizations.ts`)
@@ -66,13 +67,14 @@ SOFTWARE.
 
 ### Neovim LSP Semantic Tokens
 
-**License**: Apache License 2.0  
-**Copyright**: Copyright Neovim contributors  
-**Source**: https://github.com/neovim/neovim  
-**Location**: `lua/vscode-diff/render/semantic_tokens.lua` (lines 38-117)  
+**License**: Apache License 2.0\
+**Copyright**: Copyright Neovim contributors\
+**Source**: https://github.com/neovim/neovim\
+**Location**: `lua/vscode-diff/render/semantic_tokens.lua` (lines 38-117)\
 **Description**: Two helper functions from Neovim's LSP semantic tokens implementation are vendored because there is no public API to process semantic token responses for arbitrary buffers.
 
 **Functions Vendored**:
+
 - `modifiers_from_number()` - Decodes token modifiers from bit field
 - `tokens_to_ranges()` - Converts LSP token array to highlight ranges
 
@@ -281,17 +283,17 @@ The following dependencies are not bundled but are required for full functionali
 
 ### nui.nvim
 
-**License**: MIT License  
-**Author**: Munif Tanjim  
-**Source**: https://github.com/MunifTanjim/nui.nvim  
-**Purpose**: UI components for file explorer  
+**License**: MIT License\
+**Author**: Munif Tanjim\
+**Source**: https://github.com/MunifTanjim/nui.nvim\
+**Purpose**: UI components for file explorer
 
 ### plenary.nvim
 
-**License**: MIT License  
-**Maintainers**: nvim-lua community  
-**Source**: https://github.com/nvim-lua/plenary.nvim  
-**Purpose**: Test framework (development only)  
+**License**: MIT License\
+**Maintainers**: nvim-lua community\
+**Source**: https://github.com/nvim-lua/plenary.nvim\
+**Purpose**: Test framework (development only)
 
 ---
 
@@ -301,13 +303,14 @@ The following projects inspired architectural decisions but no code was copied:
 
 ### vim-fugitive
 
-**Author**: Tim Pope  
-**Source**: https://github.com/tpope/vim-fugitive  
+**Author**: Tim Pope\
+**Source**: https://github.com/tpope/vim-fugitive\
 **Inspiration**: The virtual file URL scheme (`codediff://`) is inspired by vim-fugitive's `fugitive://` pattern for creating virtual buffers that represent git objects.
 
 ### gitsigns.nvim & diffview.nvim
 
-**Sources**: 
+**Sources**:
+
 - https://github.com/lewis6991/gitsigns.nvim
 - https://github.com/sindrets/diffview.nvim
 
@@ -321,30 +324,30 @@ Colorschemes used in documentation screenshots:
 
 ### Tokyo Night
 
-**Author**: folke  
-**License**: Apache License 2.0  
-**Source**: https://github.com/folke/tokyonight.nvim  
+**Author**: folke\
+**License**: Apache License 2.0\
+**Source**: https://github.com/folke/tokyonight.nvim\
 **Usage**: Hero image (Tokyo Night Moon variant)
 
 ### Dawnfox
 
-**Author**: EdenEast  
-**License**: MIT License  
-**Source**: https://github.com/EdenEast/nightfox.nvim  
+**Author**: EdenEast\
+**License**: MIT License\
+**Source**: https://github.com/EdenEast/nightfox.nvim\
 **Usage**: Highlight groups visual example (Dawnfox Light variant)
 
 ### Catppuccin
 
-**Author**: Catppuccin Community  
-**License**: MIT License  
-**Source**: https://github.com/catppuccin/nvim  
+**Author**: Catppuccin Community\
+**License**: MIT License\
+**Source**: https://github.com/catppuccin/nvim\
 **Usage**: Highlight groups visual example (Mocha variant)
 
 ### Kanagawa
 
-**Author**: rebelot  
-**License**: MIT License  
-**Source**: https://github.com/rebelot/kanagawa.nvim  
+**Author**: rebelot\
+**License**: MIT License\
+**Source**: https://github.com/rebelot/kanagawa.nvim\
 **Usage**: Highlight groups visual example (Lotus variant)
 
 ---
@@ -363,4 +366,4 @@ We would like to thank:
 
 ---
 
-*This project is distributed under the MIT License. See LICENSE file for details.*
+_This project is distributed under the MIT License. See LICENSE file for details._

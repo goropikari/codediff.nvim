@@ -11,6 +11,7 @@ Implemented git revision support for the vscode-diff.nvim plugin, allowing users
 A comprehensive git operations module with async support:
 
 **Functions:**
+
 - `get_git_root(file_path)` - Get git repository root directory
 - `get_relative_path(file_path, git_root)` - Get file path relative to repo root
 - `is_in_git_repo(file_path)` - Check if file is in a git repository
@@ -18,6 +19,7 @@ A comprehensive git operations module with async support:
 - `validate_revision(revision, file_path, callback)` - Validate git revision exists
 
 **Key Features:**
+
 - **Async by default**: Uses `vim.system()` (Neovim 0.10+) or `vim.loop.spawn()` (fallback)
 - **Non-blocking**: All git operations that fetch content are async
 - **Error handling**: Provides user-friendly error messages
@@ -28,9 +30,11 @@ A comprehensive git operations module with async support:
 The `:CodeDiff` command now supports two modes:
 
 **Mode 1: Git Diff (Single Argument)**
+
 ```vim
 :CodeDiff <revision>
 ```
+
 - Compares current buffer with specified git revision
 - Left buffer: Git version (readonly)
 - Right buffer: Current content (readonly)
@@ -38,14 +42,17 @@ The `:CodeDiff` command now supports two modes:
 - Examples: `HEAD`, `HEAD~1`, `main`, `v1.0.0`, commit hashes
 
 **Mode 2: File Diff (Two Arguments)**
+
 ```vim
 :CodeDiff <file_a> <file_b>
 ```
+
 - Original behavior: compare two files
 
 ### 3. Documentation
 
 Created comprehensive documentation in `docs/git-integration.md`:
+
 - Usage examples
 - Error handling guide
 - Lua API reference
@@ -53,6 +60,7 @@ Created comprehensive documentation in `docs/git-integration.md`:
 - Future enhancement ideas
 
 Updated `README.md` with:
+
 - Git integration in features list
 - Git as a prerequisite
 - Usage examples for both modes
@@ -91,6 +99,7 @@ Based on analysis of popular plugins (gitsigns.nvim, diffview.nvim):
 The plugin supports two async approaches:
 
 **Modern (Neovim 0.10+):**
+
 ```lua
 vim.system({ "git", "show", object }, {
   cwd = git_root,
@@ -99,6 +108,7 @@ vim.system({ "git", "show", object }, {
 ```
 
 **Legacy (Neovim 0.7-0.9):**
+
 ```lua
 vim.loop.spawn("git", {
   args = { "show", object },
@@ -120,11 +130,13 @@ vim.loop.spawn("git", {
 ### Git Object Format
 
 Files are retrieved using:
+
 ```
 <revision>:<relative-path>
 ```
 
 Examples:
+
 - `HEAD:lua/vscode-diff/git.lua`
 - `main:README.md`
 - `abc123:src/file.js`
@@ -132,6 +144,7 @@ Examples:
 ## Testing
 
 Verified with manual git repository test:
+
 - Created test repo with multiple commits
 - Tested `git show HEAD:file`
 - Tested `git show HEAD~1:file`
@@ -165,10 +178,12 @@ Potential improvements identified:
 ## Files Modified/Created
 
 **Created:**
+
 - `lua/vscode-diff/git.lua` - New git operations module
 - `docs/git-integration.md` - Comprehensive git integration docs
 
 **Modified:**
+
 - `plugin/vscode-diff.lua` - Enhanced command to support git mode
 - `README.md` - Updated features and usage sections
 

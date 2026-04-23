@@ -24,6 +24,7 @@ lint:
 
 format:
 	@stylua lua
+	@dprint fmt
 	@echo "✓ Formatted lua/"
 
 clean:

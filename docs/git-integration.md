@@ -13,6 +13,7 @@ When you have a file open that's tracked by git, you can compare it with any rev
 ```
 
 This will:
+
 1. Validate that the current buffer is a file in a git repository
 2. Asynchronously fetch the file content from the specified git revision
 3. Open a new tab with a side-by-side diff view:
@@ -75,6 +76,7 @@ The plugin provides clear error messages for common issues:
 ```
 
 This can happen if:
+
 - The file didn't exist in that revision
 - The file was added after that revision
 - The file was renamed (rename detection not yet implemented)

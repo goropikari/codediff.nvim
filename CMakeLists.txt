@@ -72,6 +72,7 @@ lint:
 
 format:
 \t@stylua lua
+\t@dprint fmt
 \t@echo \"✓ Formatted lua/\"
 
 clean:
@@ -126,6 +127,7 @@ lint:
 
 format:
 \tstylua lua
+\tdprint fmt
 \t@echo Formatted lua/
 
 clean:

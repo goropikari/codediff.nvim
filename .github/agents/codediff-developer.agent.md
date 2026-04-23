@@ -36,11 +36,13 @@ lua/codediff/
 ## Workflow for Fixing Issues
 
 ### 1. Understand the Issue
+
 - Read the GitHub issue carefully
 - Search the codebase to find relevant code
 - Understand the expected vs actual behavior
 
 ### 2. Reproduce with E2E Test
+
 Create a scenario script at `/tmp/repro.lua`:
 
 ```lua
@@ -71,16 +73,19 @@ return {
 ```
 
 Run with:
+
 ```bash
 SCENARIO_FILE=/tmp/repro.lua nvim --headless -u tests/init.lua -c "luafile scripts/nvim-e2e.lua" -c "qa!" 2>&1
 ```
 
 ### 3. Implement the Fix
+
 - Make minimal, focused changes
 - Follow existing code patterns
 - Add comments only where necessary
 
 ### 4. Validate
+
 - Run the repro scenario again (should now pass)
 - Run full test suite: `./tests/run_plenary_tests.sh`
 
@@ -115,15 +120,15 @@ e2e.exec("CodeDiff HEAD~1")
 
 ## Key Files for Common Issues
 
-| Issue Type | Key Files |
-|------------|-----------|
-| Explorer display | `ui/explorer/render.lua`, `ui/explorer/nodes.lua` |
-| File navigation | `ui/explorer/actions.lua` |
-| Diff rendering | `ui/view/render.lua`, `core/diff.lua` |
-| Git operations | `core/git.lua` |
-| Staging/unstaging | `ui/explorer/actions.lua` |
-| Keymaps | `ui/explorer/keymaps.lua`, `ui/view/keymaps.lua` |
-| Session lifecycle | `ui/lifecycle/init.lua` |
+| Issue Type        | Key Files                                         |
+| ----------------- | ------------------------------------------------- |
+| Explorer display  | `ui/explorer/render.lua`, `ui/explorer/nodes.lua` |
+| File navigation   | `ui/explorer/actions.lua`                         |
+| Diff rendering    | `ui/view/render.lua`, `core/diff.lua`             |
+| Git operations    | `core/git.lua`                                    |
+| Staging/unstaging | `ui/explorer/actions.lua`                         |
+| Keymaps           | `ui/explorer/keymaps.lua`, `ui/view/keymaps.lua`  |
+| Session lifecycle | `ui/lifecycle/init.lua`                           |
 
 ## Important Notes
 

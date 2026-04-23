@@ -27,6 +27,7 @@ The CodeDiff explorer mode provides a VSCode-like interface for viewing git chan
 ### User Flow
 
 #### Current Changes (`:CodeDiff`)
+
 1. User runs `:CodeDiff` in a git repository
 2. Git status is retrieved asynchronously
 3. New tab opens with:
@@ -36,6 +37,7 @@ The CodeDiff explorer mode provides a VSCode-like interface for viewing git chan
 5. Clicking any file in explorer updates the diff view
 
 #### Revision Comparison (`:CodeDiff <revision>`)
+
 1. User runs `:CodeDiff HEAD~5` (or any revision) in a git repository
 2. Git diff between working tree and specified revision is retrieved
 3. New tab opens with explorer showing all changed files
@@ -75,10 +77,13 @@ The CodeDiff explorer mode provides a VSCode-like interface for viewing git chan
 ### Git Status Parsing
 
 The `get_status` function parses `git status --porcelain` output:
+
 ```
 XY path
 ```
+
 Where:
+
 - X = index status (staged)
 - Y = worktree status (unstaged)
 - path = file path relative to git root
@@ -117,11 +122,13 @@ Files can appear in both staged and unstaged if they have changes in both areas.
 The explorer supports two modes:
 
 **Status Mode (`:CodeDiff`):**
+
 - Shows changes against HEAD
 - Files grouped by "Changes" (unstaged) and "Staged Changes" (staged)
 - Handles staged vs unstaged comparison logic
 
 **Revision Mode (`:CodeDiff <revision>`):**
+
 - Simple comparison: WORKING vs specified revision
 - Single "Changes" group showing all different files
 - No staged/unstaged complexity
@@ -133,6 +140,7 @@ The explorer supports two modes:
 ### Session Management
 
 Explorer mode uses `mode = "explorer"` in session config:
+
 - Initial session created with empty temp files
 - Session updated when files are selected
 - Lifecycle tracks git_root, revisions, and paths
@@ -147,6 +155,7 @@ Explorer mode uses `mode = "explorer"` in session config:
 ## Testing
 
 Comprehensive tests verify:
+
 - ✓ Git status detection and parsing
 - ✓ Explorer window creation (left sidebar)
 - ✓ Window layout (3 windows total)
@@ -161,6 +170,7 @@ Comprehensive tests verify:
 ## Future Enhancements
 
 Possible improvements:
+
 - Stage/unstage files from explorer
 - Refresh on file system changes
 - Filter by file type or status

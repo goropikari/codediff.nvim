@@ -5,6 +5,7 @@
 This document consolidates the full chronological history of the Advanced Diff Parity Evaluation — from the first midterm assessment (Oct 25, 2025) through five gap-fixing rounds, two follow-up evaluations, and the final state assessment (Oct 27, 2025). It merges 14 separate development documents into a single narrative so the entire journey can be read in one place.
 
 Parity score legends used across phases:
+
 - **Phase 1 scale:** 0.0–1.0 (fraction of full parity)
 - **Phase 3+ scale:** 1–5 (5 = full parity, 3 = partial parity, 1 = missing)
 
@@ -12,7 +13,7 @@ Parity score legends used across phases:
 
 ## Phase 1: Initial Midterm Evaluation (Oct 25, 2025)
 
-*Source: `midterm-evaluation/midterm-evaluation-en.md`*
+_Source: `midterm-evaluation/midterm-evaluation-en.md`_
 
 ![Pipeline comparison](../assets/pipeline-comparison.png)
 
@@ -44,8 +45,8 @@ Parity score legends used across phases:
 
 ### 2.1 DP Myers Algorithm Implementation
 
-*Source: `midterm-evaluation/dp-myers/DP_MYERS_IMPLEMENTATION.md`*
-*Date: 2025-10-25 · Status: ⚠️ PARTIAL · VSCode Parity: ~80%*
+_Source: `midterm-evaluation/dp-myers/DP_MYERS_IMPLEMENTATION.md`_
+_Date: 2025-10-25 · Status: ⚠️ PARTIAL · VSCode Parity: ~80%_
 
 Implemented the missing Dynamic Programming (DP) variant of the Myers diff algorithm. Previously, our implementation only used the O(ND) Myers algorithm for all inputs, but VSCode uses a size-based selection strategy:
 
@@ -82,6 +83,7 @@ Implemented the missing Dynamic Programming (DP) variant of the Myers diff algor
 #### Algorithm Selection Strategy
 
 **Line-level (myers_diff_algorithm):**
+
 ```c
 if (total < 1700) {
     return myers_dp_diff_algorithm(...);
@@ -91,6 +93,7 @@ if (total < 1700) {
 ```
 
 **Char-level (refine_diff):**
+
 ```c
 if (len1 + len2 < 500) {
     diffs = myers_dp_diff_algorithm(...);
@@ -123,10 +126,10 @@ The DP implementation follows VSCode's approach exactly:
 
 #### Memory Considerations
 
-| Algorithm | Space | Notes |
-|-----------|-------|-------|
-| DP O(MN) | 3 × M × N × 8 bytes | Suitable for small sequences; ~17 MB at 1700 lines |
-| O(ND) | O(N) dynamic | Suitable for large sequences; much more efficient |
+| Algorithm | Space               | Notes                                              |
+| --------- | ------------------- | -------------------------------------------------- |
+| DP O(MN)  | 3 × M × N × 8 bytes | Suitable for small sequences; ~17 MB at 1700 lines |
+| O(ND)     | O(N) dynamic        | Suitable for large sequences; much more efficient  |
 
 The threshold of 1700 provides a good balance between accuracy (DP) and efficiency (O(ND)).
 
@@ -155,6 +158,7 @@ New test suite `test_dp_algorithm.c` with 4 test cases:
 ```
 
 All existing tests continued to pass:
+
 - ✅ test_myers – 11/11
 - ✅ test_line_optimization – 10/10
 - ✅ test_char_level – 10/10
@@ -166,12 +170,12 @@ All existing tests continued to pass:
 
 #### Parity Assessment (Post-DP)
 
-| Aspect | Before | After |
-|--------|--------|-------|
-| Step 1 Parity | 0.6/1.0 | ~0.8/1.0 |
-| Algorithm Selection | ❌ Missing | ✅ Matches VSCode thresholds |
-| DP/ND Internals | ❌ Missing | ✅ Mirror VSCode structure |
-| Scoring Callback | ❌ Missing | ⚠️ Infrastructure exists, not yet wired |
+| Aspect              | Before     | After                                  |
+| ------------------- | ---------- | -------------------------------------- |
+| Step 1 Parity       | 0.6/1.0    | ~0.8/1.0                               |
+| Algorithm Selection | ❌ Missing | ✅ Matches VSCode thresholds           |
+| DP/ND Internals     | ❌ Missing | ✅ Mirror VSCode structure             |
+| Scoring Callback    | ❌ Missing | ⚠️ Infrastructure exists, not yet wired |
 
 #### Remaining Work (from DP implementation)
 
@@ -183,8 +187,8 @@ All existing tests continued to pass:
 
 ### 2.2 DP Scoring Callback Gap
 
-*Source: `midterm-evaluation/dp-myers/SCORING_CALLBACK_ANALYSIS.md`*
-*Date: 2025-10-26 · Status: ❌ MISSING – Real parity gap*
+_Source: `midterm-evaluation/dp-myers/SCORING_CALLBACK_ANALYSIS.md`_
+_Date: 2025-10-26 · Status: ❌ MISSING – Real parity gap_
 
 **This is NOT an intentional deferral – it's an accidental omission.**
 
@@ -212,12 +216,12 @@ if (total < 1700) {
 
 **Scenario:** Small file (< 1700 lines) with whitespace-only changes
 
-| | VSCode | Our Implementation |
-|---|--------|-------------------|
-| Empty line → `    ` | Score 0.99 (nearly equal) | Score 1.0 |
-| "hello" → "hello world" | Score ≈ 3.48 | Score 1.0 |
-| Preference | Longer, more meaningful lines | No preference |
-| Result | Better quality diffs | Different alignment choices |
+|                         | VSCode                        | Our Implementation          |
+| ----------------------- | ----------------------------- | --------------------------- |
+| Empty line → ``         | Score 0.99 (nearly equal)     | Score 1.0                   |
+| "hello" → "hello world" | Score ≈ 3.48                  | Score 1.0                   |
+| Preference              | Longer, more meaningful lines | No preference               |
+| Result                  | Better quality diffs          | Different alignment choices |
 
 #### Root Cause Analysis
 
@@ -266,8 +270,8 @@ static double line_equality_score(int offset1, int offset2, void* user_data) {
 
 ### 2.3 Boundary Scoring & Hash Parity
 
-*Sources: `midterm-evaluation/hash-boundary/BOUNDARY_SCORING_HASH_PARITY_GAP.md`, `HASH_BOUNDARY_FIX.md`, `SUMMARY.md`*
-*Dates: 2025-10-25 (analysis) → 2025-10-26 (fix) · Status: ✅ COMPLETE*
+_Sources: `midterm-evaluation/hash-boundary/BOUNDARY_SCORING_HASH_PARITY_GAP.md`, `HASH_BOUNDARY_FIX.md`, `SUMMARY.md`_
+_Dates: 2025-10-25 (analysis) → 2025-10-26 (fix) · Status: ✅ COMPLETE_
 
 Two critical parity gaps were identified and fixed in Steps 2–3 (line-level optimization):
 
@@ -279,6 +283,7 @@ Two critical parity gaps were identified and fixed in Steps 2–3 (line-level op
 During Step 2 (`shiftSequenceDiffs`), the algorithm tries to shift diff boundaries to "better" positions. The `getBoundaryScore()` function determines what makes a good boundary.
 
 **VSCode Implementation** (`lineSequence.ts`):
+
 ```typescript
 getBoundaryScore(length: number): number {
     const indentationBefore = length === 0 ? 0 : getIndentation(this.lines[length - 1]);
@@ -298,6 +303,7 @@ function getIndentation(str: string): number {
 **Philosophy:** Lower indentation = higher score = better boundary. Prefers boundaries at less-indented code blocks.
 
 **Example Scores:**
+
 ```
 Line 0: "func() {"           // indent=0
 Line 1: "    x = 1;"         // indent=4
@@ -314,18 +320,20 @@ Boundary at 5: 1000 - (0 + 0) = 1000  ← Best
 ```
 
 **Our Old Implementation** (`sequence.c`):
+
 - Checked ONLY line BEFORE boundary (`length - 1`)
 - Blank line → score 50; structural char ({, }, etc.) → score 30; otherwise → score 5
 - Ignored indentation completely; did NOT check line AFTER boundary
 
-| Aspect | VSCode | Our (Old) |
-|--------|--------|-----------|
-| Lines checked | Before AND after | Only before |
-| Scoring basis | Indentation level | Blank/structural chars |
-| Score range | 0–1000 | 5–50 |
-| Philosophy | Low indent = better | Blank/braces = better |
+| Aspect        | VSCode              | Our (Old)              |
+| ------------- | ------------------- | ---------------------- |
+| Lines checked | Before AND after    | Only before            |
+| Scoring basis | Indentation level   | Blank/structural chars |
+| Score range   | 0–1000              | 5–50                   |
+| Philosophy    | Low indent = better | Blank/braces = better  |
 
 **Fix Applied:** Replaced heuristic scoring with VSCode's exact formula:
+
 ```c
 return 1000 - (indent_before + indent_after);
 ```
@@ -349,13 +357,14 @@ function getOrCreateHash(text: string): number {
 }
 ```
 
-| Aspect | VSCode | Our (Old) |
-|--------|--------|-----------|
-| Collision probability | 0% | Non-zero |
-| Hash type | Sequential IDs | FNV-1a values |
-| Data structure | Map<string, ID> | Direct computation |
+| Aspect                | VSCode          | Our (Old)          |
+| --------------------- | --------------- | ------------------ |
+| Collision probability | 0%              | Non-zero           |
+| Hash type             | Sequential IDs  | FNV-1a values      |
+| Data structure        | Map<string, ID> | Direct computation |
 
 **Fix Applied:** Built production-level hash table (`string_hash_map.h` / `string_hash_map.c`) matching TypeScript's `Map<string, number>`:
+
 - Collision-free: same string always gets same integer
 - Sequential values: first string=0, second=1, etc.
 - Dynamic resize with 0.75 load factor
@@ -372,6 +381,7 @@ hash3 = string_hash_map_get_or_create(map, "line 1");  // 0 (same!)
 #### Test Results
 
 All 35 tests passed:
+
 ```
 ✅ test-myers:      11/11 pass
 ✅ test-line-opt:   10/10 pass
@@ -390,24 +400,25 @@ All 35 tests passed:
 
 #### Impact Summary
 
-| | Before | After |
-|---|--------|-------|
-| Hash collisions | Possible | Impossible (perfect hash) |
-| Boundary positions | Different from VSCode | Exact same as VSCode |
-| Step 2–3 parity | ~50% | 100% |
+|                    | Before                | After                     |
+| ------------------ | --------------------- | ------------------------- |
+| Hash collisions    | Possible              | Impossible (perfect hash) |
+| Boundary positions | Different from VSCode | Exact same as VSCode      |
+| Step 2–3 parity    | ~50%                  | 100%                      |
 
 ---
 
 ### 2.4 Word Extension Parity Fix
 
-*Source: `midterm-evaluation/word-extension-parity-fix.md`*
-*Date: 2025-10-26 · Status: ✅ COMPLETE*
+_Source: `midterm-evaluation/word-extension-parity-fix.md`_
+_Date: 2025-10-26 · Status: ✅ COMPLETE_
 
 VSCode's `extendDiffsToEntireWordIfAppropriate` keeps consuming and merging overlapping equal spans while the C implementation inspected each equal block in isolation, causing camelCase expansions to stop early.
 
 #### Root Cause
 
 **VSCode's Approach (TypeScript):**
+
 ```typescript
 while (equalMappings.length > 0) {
     const next = equalMappings.shift()!;  // Remove from queue
@@ -430,6 +441,7 @@ function scanWord(pair, equalMapping) {
 **Key:** `scanWord` modifies the SAME `equalMappings` array used by the outer loop via closure.
 
 **Original C Implementation (Incorrect):**
+
 ```c
 for (int i = 0; i < equal_mappings->count; i++) {
     const SequenceDiff* next = &equal_mappings->diffs[i];
@@ -475,8 +487,8 @@ All existing tests passed. ✅ Full 100% parity achieved with VSCode's word exte
 
 ### 2.5 Column Translation Fix
 
-*Sources: `midterm-evaluation/column-translation/COLUMN_TRANSLATION_FIX.md`, `SUMMARY.md`*
-*Date: 2025-10-26 · Status: ✅ FIXED*
+_Sources: `midterm-evaluation/column-translation/COLUMN_TRANSLATION_FIX.md`, `SUMMARY.md`_
+_Date: 2025-10-26 · Status: ✅ FIXED_
 
 When whitespace trimming is enabled (`considerWhitespaceChanges: false`), VSCode's `LinesSliceCharSequence.translateOffset()` preserves information about trimmed leading/trailing whitespace to accurately restore column positions. Our C implementation was discarding this information.
 
@@ -502,6 +514,7 @@ typedef struct {
 - **`char_sequence_translate_offset()`** – When translating offset to (line, col), adds back the trimmed leading whitespace. Formula: `col = original_line_start + line_offset + trimmed_ws`
 
 Matches VSCode's behavior exactly:
+
 ```typescript
 new Position(
     this.range.startLineNumber + i,
@@ -534,6 +547,7 @@ New test file `tests/test_column_translation.c`:
 **Parity:** 100% ✅ — Column translation now matches VSCode exactly when whitespace trimming is active.
 
 This completed the infrastructure-level parity gaps identified in the midterm evaluation:
+
 - ✅ Perfect hash implementation
 - ✅ Boundary scoring alignment
 - ✅ Word extension handling
@@ -545,46 +559,46 @@ Only algorithmic gap remaining at this point: whitespace-only rescanning between
 
 ## Phase 3: Second Midterm Evaluation (Oct 26, 2025)
 
-*Source: `midterm-evaluation-after-fix/advanced-diff-parity-midterm-en.md`*
+_Source: `midterm-evaluation-after-fix/advanced-diff-parity-midterm-en.md`_
 
 ![VSCode vs. c-diff-core parity pipeline](../assets/pipeline-parity-flowchart.svg)
 
 ### Completed Parity (Steps 1–4)
 
-| Feature | VSCode Source | c-diff-core Source | Parity Score (1–5) | Notes |
-| --- | --- | --- | --- | --- |
-| Line sequence infrastructure (perfect hashing, boundary scoring) | `LineSequence` hashing and indentation-based scores.【F:src/vs/editor/common/diff/defaultLinesDiffComputer/lineSequence.ts†L10-L35】 | `line_sequence_create` and `line_seq_get_boundary_score` mirror hashing and indentation scoring, reusing a shared perfect hash map.【F:c-diff-core/src/sequence.c†L60-L174】 | 5 | Data model and hashing behavior match, enabling identical equality and boundary semantics. |
-| Line alignment algorithm selection (DP ↔ Myers) | Size-based switch between dynamic programming and Myers O(ND).【F:src/vs/editor/common/diff/defaultLinesDiffComputer/defaultLinesDiffComputer.ts†L63-L92】 | `compute_line_alignments` applies the same threshold and equality scoring callback before running the corresponding Myers variant.【F:c-diff-core/src/line_level.c†L83-L134】 | 5 | Produces the same line alignment candidates and timeout propagation. |
-| Line-level heuristic optimizations | `optimizeSequenceDiffs` (join/shift) and `removeVeryShortMatchingLinesBetweenDiffs` refine diff spans.【F:src/vs/editor/common/diff/defaultLinesDiffComputer/heuristicSequenceOptimizations.ts†L12-L358】 | `optimize_sequence_diffs`, `remove_short_matches`, and `remove_very_short_matching_lines_between_diffs` replicate joining, shifting, and micro-gap collapsing behavior.【F:c-diff-core/src/optimize.c†L1-L399】 | 5 | Heuristic structure, boundary scoring, and repeat-loop semantics align. |
-| Character refinement pipeline (DP/Myers, word/subword extension, micro heuristics) | `refineDiff` orchestrates LinesSliceCharSequence creation, DP/Myers selection, word/subword extension, and micro-gap heuristics.【F:src/vs/editor/common/diff/defaultLinesDiffComputer/defaultLinesDiffComputer.ts†L200-L238】【F:src/vs/editor/common/diff/defaultLinesDiffComputer/heuristicSequenceOptimizations.ts†L203-L323】 | `refine_diff_char_level` mirrors the same sequence creation, algorithm selection, word/subword extension, and micro-gap pruning stages.【F:c-diff-core/src/char_level.c†L640-L716】【F:c-diff-core/src/char_level.c†L240-L565】 | 4 | Stage ordering and heuristics are present; see divergence notes for boundary scoring subtleties. |
+| Feature                                                                            | VSCode Source                                                                                                                                                                                                                                                                                                                      | c-diff-core Source                                                                                                                                                                                                              | Parity Score (1–5) | Notes                                                                                            |
+| ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------ |
+| Line sequence infrastructure (perfect hashing, boundary scoring)                   | `LineSequence` hashing and indentation-based scores.【F:src/vs/editor/common/diff/defaultLinesDiffComputer/lineSequence.ts†L10-L35】                                                                                                                                                                                               | `line_sequence_create` and `line_seq_get_boundary_score` mirror hashing and indentation scoring, reusing a shared perfect hash map.【F:c-diff-core/src/sequence.c†L60-L174】                                                    | 5                  | Data model and hashing behavior match, enabling identical equality and boundary semantics.       |
+| Line alignment algorithm selection (DP ↔ Myers)                                    | Size-based switch between dynamic programming and Myers O(ND).【F:src/vs/editor/common/diff/defaultLinesDiffComputer/defaultLinesDiffComputer.ts†L63-L92】                                                                                                                                                                         | `compute_line_alignments` applies the same threshold and equality scoring callback before running the corresponding Myers variant.【F:c-diff-core/src/line_level.c†L83-L134】                                                   | 5                  | Produces the same line alignment candidates and timeout propagation.                             |
+| Line-level heuristic optimizations                                                 | `optimizeSequenceDiffs` (join/shift) and `removeVeryShortMatchingLinesBetweenDiffs` refine diff spans.【F:src/vs/editor/common/diff/defaultLinesDiffComputer/heuristicSequenceOptimizations.ts†L12-L358】                                                                                                                          | `optimize_sequence_diffs`, `remove_short_matches`, and `remove_very_short_matching_lines_between_diffs` replicate joining, shifting, and micro-gap collapsing behavior.【F:c-diff-core/src/optimize.c†L1-L399】                 | 5                  | Heuristic structure, boundary scoring, and repeat-loop semantics align.                          |
+| Character refinement pipeline (DP/Myers, word/subword extension, micro heuristics) | `refineDiff` orchestrates LinesSliceCharSequence creation, DP/Myers selection, word/subword extension, and micro-gap heuristics.【F:src/vs/editor/common/diff/defaultLinesDiffComputer/defaultLinesDiffComputer.ts†L200-L238】【F:src/vs/editor/common/diff/defaultLinesDiffComputer/heuristicSequenceOptimizations.ts†L203-L323】 | `refine_diff_char_level` mirrors the same sequence creation, algorithm selection, word/subword extension, and micro-gap pruning stages.【F:c-diff-core/src/char_level.c†L640-L716】【F:c-diff-core/src/char_level.c†L240-L565】 | 4                  | Stage ordering and heuristics are present; see divergence notes for boundary scoring subtleties. |
 
 **Scoring legend:** 5 = full parity, 4 = high parity with minor gaps, 3 = partial parity, 2 = limited parity, 1 = no parity.
 
 ### Known Divergences (Steps 1–4)
 
 1. **Character boundary scoring lacks category fidelity (Parity ≈ 2/5, Impact: Medium).**
-   * VSCode classifies boundaries using categorical weights (word casing, separators, end-of-sequence) before scoring shifts.【F:src/vs/editor/common/diff/defaultLinesDiffComputer/linesSliceCharSequence.ts†L71-L99】
-   * The C port only checks broad word/whitespace cases and returns zero for offsets at sequence edges, skipping category weights and end-of-sequence bonuses.【F:c-diff-core/src/sequence.c†L232-L282】
-   * **Effect:** `shift_sequence_diffs` loses the nuanced scores that bias diffs toward camelCase, punctuation, and EOF boundaries, reducing parity on tricky char-level alignments.
-   * **Estimated work:** Re-implement category enums, sentinel handling, and score table (~1–2 focused coding sessions).
+   - VSCode classifies boundaries using categorical weights (word casing, separators, end-of-sequence) before scoring shifts.【F:src/vs/editor/common/diff/defaultLinesDiffComputer/linesSliceCharSequence.ts†L71-L99】
+   - The C port only checks broad word/whitespace cases and returns zero for offsets at sequence edges, skipping category weights and end-of-sequence bonuses.【F:c-diff-core/src/sequence.c†L232-L282】
+   - **Effect:** `shift_sequence_diffs` loses the nuanced scores that bias diffs toward camelCase, punctuation, and EOF boundaries, reducing parity on tricky char-level alignments.
+   - **Estimated work:** Re-implement category enums, sentinel handling, and score table (~1–2 focused coding sessions).
 
 2. **Range translation does not support left-edge preference (Parity ≈ 2/5, Impact: Medium).**
-   * VSCode's `translateOffset` distinguishes left/right preferences so that end positions landing at trimmed line starts omit leading whitespace re-addition.【F:src/vs/editor/common/diff/defaultLinesDiffComputer/linesSliceCharSequence.ts†L101-L118】
-   * The C translation always applies the "right" preference, reintroducing trimmed whitespace even when the target offset sits at a line start.【F:c-diff-core/src/sequence.c†L425-L466】
-   * **Effect:** Character ranges can overshoot by the trimmed indentation width, creating column mismatches versus VSCode output in whitespace-trimmed scenarios.
-   * **Estimated work:** Thread a preference flag (or equivalent logic) through translation and RangeMapping emission (~1 coding session).
+   - VSCode's `translateOffset` distinguishes left/right preferences so that end positions landing at trimmed line starts omit leading whitespace re-addition.【F:src/vs/editor/common/diff/defaultLinesDiffComputer/linesSliceCharSequence.ts†L101-L118】
+   - The C translation always applies the "right" preference, reintroducing trimmed whitespace even when the target offset sits at a line start.【F:c-diff-core/src/sequence.c†L425-L466】
+   - **Effect:** Character ranges can overshoot by the trimmed indentation width, creating column mismatches versus VSCode output in whitespace-trimmed scenarios.
+   - **Estimated work:** Thread a preference flag (or equivalent logic) through translation and RangeMapping emission (~1 coding session).
 
 ### Optional Next Steps (from Phase 3)
 
-* Finish the consolidated driver (`diff_core.c`) to wrap line/char pipelines and add move detection/filler alignment, following `DefaultLinesDiffComputer.computeDiff` in the TypeScript source.【F:src/vs/editor/common/diff/defaultLinesDiffComputer/defaultLinesDiffComputer.ts†L63-L186】
-* Address the boundary scoring and translation gaps above before layering filler-line alignment to avoid compounding geometry issues.
+- Finish the consolidated driver (`diff_core.c`) to wrap line/char pipelines and add move detection/filler alignment, following `DefaultLinesDiffComputer.computeDiff` in the TypeScript source.【F:src/vs/editor/common/diff/defaultLinesDiffComputer/defaultLinesDiffComputer.ts†L63-L186】
+- Address the boundary scoring and translation gaps above before layering filler-line alignment to avoid compounding geometry issues.
 
 ---
 
 ### 3.1 Range Translation Preference Fix
 
-*Source: `midterm-evaluation-after-fix/parity-fix-translate-preference.md`*
-*Date: 2025-10-27 · Parity Improvement: 2/5 → 5/5 ✅*
+_Source: `midterm-evaluation-after-fix/parity-fix-translate-preference.md`_
+_Date: 2025-10-27 · Parity Improvement: 2/5 → 5/5 ✅_
 
 VSCode's `LinesSliceCharSequence.translateOffset()` accepts a `preference` parameter (`'left'` or `'right'`) that controls how trimmed whitespace is added when an offset lands at the start of a line. The C implementation was missing this parameter entirely, always behaving like `'right'` preference.
 
@@ -638,6 +652,7 @@ public translateRange(range: OffsetRange): Range {
 #### Test Results
 
 All 11 character-level tests passed without modification. Dedicated preference test:
+
 ```c
 // "    code here" with 4 spaces trimmed
 // Offset 0, LEFT preference  → col = 0 ✅ (does not add trimmed whitespace)
@@ -663,8 +678,8 @@ c-diff-core/src/sequence.c      | 106 ++++++++++++++++++++++++++++++++++++++++++
 
 ### 4.1 Character Boundary Scoring Fix
 
-*Source: `parity-fixes/CHAR_BOUNDARY_SCORING_FIX.md`*
-*Date: 2025-10-27 · Parity: 2/5 → 5/5 ✅*
+_Source: `parity-fixes/CHAR_BOUNDARY_SCORING_FIX.md`_
+_Date: 2025-10-27 · Parity: 2/5 → 5/5 ✅_
 
 Our C implementation only checked broad word/whitespace cases and returned zero for offsets at sequence edges. VSCode uses a sophisticated 9-category classification system with weighted scoring.
 
@@ -748,6 +763,7 @@ All tests pass ✓
 #### Impact on Diff Quality
 
 This fix ensures `shift_sequence_diffs` can properly bias character-level diffs toward:
+
 - **CamelCase boundaries** – Prefers breaks between `myVariable|Name`
 - **Punctuation** – High priority for commas, semicolons
 - **EOF boundaries** – Biases toward start/end of sequences
@@ -763,19 +779,21 @@ This fix ensures `shift_sequence_diffs` can properly bias character-level diffs 
 
 ### 4.2 Line-Level Consolidation Refactor
 
-*Source: `parity-fixes/LINE_LEVEL_REFACTOR.md`*
-*Date: 2025-10-27*
+_Source: `parity-fixes/LINE_LEVEL_REFACTOR.md`_
+_Date: 2025-10-27_
 
 Created `line_level.c` module to consolidate Steps 1–3 of the line-level diff pipeline, matching VSCode's architecture in `defaultLinesDiffComputer.ts`.
 
 #### Architecture Change
 
 **Before Refactor:**
+
 ```
 Tests → myers.c + optimize.c (manual pipeline construction)
 ```
 
 **After Refactor:**
+
 ```
 Tests → line_level.c → myers.c + optimize.c (consolidated pipeline)
        ↓
@@ -789,22 +807,22 @@ Tests → line_level.c → myers.c + optimize.c (consolidated pipeline)
 
 #### Module Responsibilities
 
-| Module | Responsibility |
-|--------|---------------|
-| `optimize.c` | Shared optimization primitives (used by both line and char level) |
+| Module         | Responsibility                                                                                                                                                    |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `optimize.c`   | Shared optimization primitives (used by both line and char level)                                                                                                 |
 | `line_level.c` | Line-level pipeline consolidation (Steps 1–3): hash map creation, algorithm selection (DP for <1700, O(ND) for larger), equality scoring, heuristic optimizations |
-| `char_level.c` | Character-level pipeline (Step 4): uses `optimize.c` primitives |
+| `char_level.c` | Character-level pipeline (Step 4): uses `optimize.c` primitives                                                                                                   |
 
 #### VSCode Parity Mapping
 
-| VSCode Code | Our Code |
-|------------|----------|
-| `defaultLinesDiffComputer.ts:68-75` | `line_level.c`: Hash map creation |
-| `defaultLinesDiffComputer.ts:77-81` | `line_level.c`: LineSequence creation |
-| `defaultLinesDiffComputer.ts:83-97` | `line_level.c`: Algorithm selection (DP vs O(ND)) |
-| `defaultLinesDiffComputer.ts:244` | `line_level.c`: optimize_sequence_diffs() call |
-| `defaultLinesDiffComputer.ts:245` | `line_level.c`: remove_very_short_matching_lines_between_diffs() call |
-| **Variable: `lineAlignments`** | **Return value of `compute_line_alignments()`** |
+| VSCode Code                         | Our Code                                                              |
+| ----------------------------------- | --------------------------------------------------------------------- |
+| `defaultLinesDiffComputer.ts:68-75` | `line_level.c`: Hash map creation                                     |
+| `defaultLinesDiffComputer.ts:77-81` | `line_level.c`: LineSequence creation                                 |
+| `defaultLinesDiffComputer.ts:83-97` | `line_level.c`: Algorithm selection (DP vs O(ND))                     |
+| `defaultLinesDiffComputer.ts:244`   | `line_level.c`: optimize_sequence_diffs() call                        |
+| `defaultLinesDiffComputer.ts:245`   | `line_level.c`: remove_very_short_matching_lines_between_diffs() call |
+| **Variable: `lineAlignments`**      | **Return value of `compute_line_alignments()`**                       |
 
 #### Architecture Diagram
 
@@ -844,6 +862,7 @@ Tests → line_level.c → myers.c + optimize.c (consolidated pipeline)
 #### Code Comparison
 
 **Before (Manual Pipeline):**
+
 ```c
 StringHashMap* hash_map = string_hash_map_create();
 ISequence* seq1 = line_sequence_create(lines_a, len_a, false, hash_map);
@@ -856,6 +875,7 @@ diffs = remove_very_short_matching_lines_between_diffs(seq1, seq2, diffs);
 ```
 
 **After (Consolidated API):**
+
 ```c
 bool timeout = false;
 SequenceDiffArray* line_alignments = compute_line_alignments(
@@ -877,7 +897,7 @@ All existing tests passed without modification. Additional test created: `tests/
 
 ## Phase 5: Final Evaluation (Oct 27, 2025)
 
-*Source: `midterm-evaluation-last/advanced-diff-midterm-eval.en.md`*
+_Source: `midterm-evaluation-last/advanced-diff-midterm-eval.en.md`_
 
 ![Flow diagram](../assets/advanced-diff-flow.svg)
 
