@@ -2,7 +2,7 @@
 # Makefile wrapper for developers (uses CMake underneath)
 # Users: Use build.sh instead (no CMake required)
 
-.PHONY: all build test test-c test-lua lint format clean help bump-patch bump-minor bump-major bump-prerelease
+.PHONY: all build test test-c test-lua demo-repo run-demo lint format clean help bump-patch bump-minor bump-major bump-prerelease
 
 all: build
 
@@ -18,6 +18,12 @@ test-c: build
 
 test-lua:
 	@./tests/run_plenary_tests.sh
+
+demo-repo:
+	@bash ./scripts/create_minimal_repo.sh
+
+run-demo: build demo-repo
+	@cd /tmp/codediff-minimal-repo && VSCODE_DIFF_NO_AUTO_INSTALL=1 nvim --noplugin -u /home/ubuntu/workspace/github/codediff.nvim/scripts/minimal_init.lua -c "CodeDiff"
 
 lint:
 	@stylua --check lua
@@ -44,5 +50,5 @@ bump-prerelease:
 	@node scripts/bump_version.mjs prerelease
 
 help:
-	@echo "Targets: build, test, test-c, test-lua, lint, clean, help"
+	@echo "Targets: build, test, test-c, test-lua, demo-repo, run-demo, lint, clean, help"
 	@echo "Version: bump-patch, bump-minor, bump-major, bump-prerelease"

@@ -48,6 +48,10 @@ local function build_sections(keymaps, is_explorer, is_history, is_conflict)
     { km.diff_get, "Get change from other buffer" },
     { km.diff_put, "Put change to other buffer" },
     { km.open_in_prev_tab, "Open buffer in previous tab" },
+    { "zo", "Open fold at cursor" },
+    { "zc", "Close fold at cursor" },
+    { "zR", "Open all diff folds" },
+    { "zM", "Close all diff folds" },
   }
   if is_explorer or is_history then
     table.insert(view_items, { km.next_file, "Next file" })

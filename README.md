@@ -100,6 +100,8 @@ https://github.com/user-attachments/assets/64c41f01-dffe-4318-bce4-16eec8de356e
       cycle_next_hunk = true,             -- Wrap around when navigating hunks (]c/[c): false to stop at first/last
       cycle_next_file = true,             -- Wrap around when navigating files (]f/[f): false to stop at first/last
       jump_to_first_change = true,        -- Auto-scroll to first change when opening a diff: false to stay at same line
+      fold_context = 2,                   -- Unchanged context lines to keep visible around each hunk
+      fold_min_lines = 4,                 -- Minimum unchanged run length before creating a fold
       highlight_priority = 100,           -- Priority for line-level diff highlights (increase to override LSP highlights)
       compute_moves = false,              -- Detect moved code blocks (opt-in, matches VSCode experimental.showMoves)
     },
@@ -149,6 +151,7 @@ https://github.com/user-attachments/assets/64c41f01-dffe-4318-bce4-16eec8de356e
         prev_file = "[f",   -- Previous file in explorer/history mode
         diff_get = "do",    -- Get change from other buffer (like vimdiff)
         diff_put = "dp",    -- Put change to other buffer (like vimdiff)
+        -- Built-in fold commands also work in diff views: zo / zc / zR / zM
         open_in_prev_tab = "gf", -- Open current buffer in previous tab (or create one before)
         close_on_open_in_prev_tab = false, -- Close codediff tab after gf opens file in previous tab
         toggle_stage = "-", -- Stage/unstage current file (works in explorer and diff buffers)
@@ -748,7 +751,7 @@ codediff.nvim/
 
 - [x] Inline diff mode (single buffer view)
 - [x] Moved code detection (VSCode parity)
-- [ ] Fold support for large diffs
+- [x] Fold support for large diffs
 
 ## VSCode Reference
 

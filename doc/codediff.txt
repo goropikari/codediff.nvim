@@ -193,6 +193,8 @@ Setup entry point:
       conflict_result_height = 30,
       conflict_result_width_ratio = { 1, 1, 1 },
       jump_to_first_change = true,
+      fold_context = 2,
+      fold_min_lines = 4,
       highlight_priority = 100,
       compute_moves = false,
     },
